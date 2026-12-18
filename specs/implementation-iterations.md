@@ -72,10 +72,13 @@ Tasks:
 4. Support simple explicit responses: explanation/category hint, correction note, cash expense/income note, and a request to mark a transaction as transfer where permitted.
 5. Acknowledge receipt and show whether the message is queued, processed, or needs clarification.
 6. Keep unrecognized text in an inbox for manual review; do not silently discard it or invent a transaction.
-7. Make update processing idempotent and handle edited/deleted/repeated Telegram updates according to the chosen Bot API capabilities.
+7. Handle `edited_message` updates as revisions of the original reply: persist the latest content/version and re-run the affected decision without duplicating effects. Ignore stale or duplicate revisions idempotently.
+8. Verify deletion-event visibility in the actual group using the owner Telethon client. Implement delete-to-retract only if reliable; Bot API alone does not expose a general group-message deletion update. Otherwise document edit-to-withdraw as the supported path.
 
 Acceptance:
 - Authorized text reply is stored and linked to the correct transaction.
+- Editing that reply causes the bot to reconsider the decision using the latest content, without duplicate financial effects.
+- Deletion-based retraction is implemented only if group deletion events are proven observable; otherwise the supported withdrawal path is editing the reply.
 - Unauthorized sender is rejected without exposing financial information.
 - A duplicate update does not create duplicate work.
 - Free-text explanation is preserved exactly as user evidence.
