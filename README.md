@@ -13,7 +13,9 @@ This repository is the project's documentation and architectural source of truth
 - **One canonical ledger:** bank events, cash entries, receipts, categories, refunds, and learned rules share the same domain model.
 - **Low-effort automation:** deterministic categorization first; local OCR and LLM assistance only where useful.
 - **Local-first data:** the PC hosts the authoritative transaction and category database. Lightweight cloud services collect events and preserve clarification work while the PC is offline.
-- **Traceable accounting:** receipts enrich purchases instead of duplicating them; refunds reverse original allocations; internal household transfers are excluded from income and expense totals.
+- **Traceable accounting:** receipts enrich purchases instead of duplicating them; refunds reverse original allocations; internal transfers and cash withdrawals are not counted as expenses.
+- **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.
+- **Offline-tolerant:** when the PC is offline, cloud services queue events, answers, and requested changes; any hosted read view is visibly stale and non-authoritative.
 - **Privacy by default:** protect credentials, Telegram sessions, receipts, financial records, backups, and recovery keys.
 
 ## System outline
@@ -24,7 +26,7 @@ This repository is the project's documentation and architectural source of truth
 
 `Django ↔ finance-core` for operation management, category configuration, review, and analytics.
 
-The PC remains authoritative. Cloud-side queues hold transport and clarification state only; they are not a second ledger or category database. OCR and LLM inference run locally, not on the free web host.
+The PC remains authoritative. Cloud-side queues hold transport and clarification state only; a hosted read-only projection may show the last synchronized state, while edits remain pending commands until the PC validates and applies them. OCR and LLM inference run locally, not on the free web host. Receipt files may be staged in encrypted temporary cloud storage while the PC is offline, then transferred to the PC and removed according to retention rules.
 
 ## Specifications
 
