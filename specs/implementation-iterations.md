@@ -249,6 +249,19 @@ Acceptance:
 - No secret, real receipt, or plaintext financial export exists in source control.
 - Operational alerts expose failures without exposing sensitive financial details.
 
+## Applied AI engineering track
+
+Apply the learning and technology guidance in [AI engineering stack and practices](ai-engineering-stack-and-practices.md) alongside these iterations. In particular:
+
+- Iterations 0–2 practice production API integration, typed contracts, authorization, event delivery, idempotency, and failure handling.
+- Iteration 3 adds OCR/document processing and a reproducible extraction benchmark.
+- Iteration 4 adds production Python persistence, migrations, domain services, and tests.
+- Iteration 5 adds structured LLM output, deterministic-vs-model evaluation, local inference benchmarking, and LLM observability.
+- Iteration 6 introduces LangGraph only for a genuinely stateful receipt/clarification workflow with checkpointing and human resume.
+- Later iterations can add MCP, RAG, and C++ inference work only when their adoption gates are met.
+
+This learning track must not delay the first usable Monobank-to-Telegram result.
+
 ## Cross-iteration definition of done
 
 Every iteration must include:
