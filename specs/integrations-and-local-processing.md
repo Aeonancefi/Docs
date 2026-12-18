@@ -18,6 +18,10 @@ Every integration must define authentication, permissions, source identifiers, e
 
 The exact Monobank API/webhook mechanism and its current constraints must be verified during implementation.
 
+Verify webhook authentication/signature support and use it where available. Validate timestamps and replay windows, reject malformed payloads, and keep an idempotent event ledger. Where event delivery is incomplete or unavailable, define a bounded statement/polling reconciliation path if the provider supports it. Reconcile pending card events with later posted events and provider balance/statement data; do not assume webhook events alone are a complete accounting statement.
+
+The exact Monobank API/webhook mechanism and its current constraints must be verified during implementation.
+
 ## Silpo digital receipts
 
 Retrieve digital receipts and item-level purchase information through either the official Silpo MCP connection or a direct API/client integration.
@@ -30,7 +34,10 @@ Preserve source receipt IDs and raw evidence. Reconcile digital receipts against
 
 - Telethon user-account client is the owner-authenticated client.
 - A separate Telegram Bot API bot handles automated prompts and clarification workflows.
-- Verify sender identity and authorization for every command, reply, and answer.
+- Verify sender identity and authorization for every command, reply, and answer.- Verify sender identity and authorization for every command, reply, and answer using Telegram numeric user IDs, not display names or usernames alone.
+- The girlfriend must initiate the Bot API conversation before the bot can reliably send her private prompts; document onboarding and recovery if she blocks/restarts the bot.
+- The Telethon client operates only under the owner's authorized account and within Telegram's applicable API rules. Keep its broader account authority isolated from the Bot API bot.
+- Attribute every user action to the authenticated household member; never infer the actor from message text.
 - Use message/reply relationships to associate receipt photos and explanations with operations.
 - Duplicate updates and repeated replies must be idempotent.
 - Keep Telegram session files and bot tokens separate and protected.
@@ -49,6 +56,10 @@ Extract where present:
 - Currency and grand total.
 - Taxes, discounts, and tips.
 - Item descriptions, quantities, unit prices, and line totals.
+
+Validate totals and flag discrepancies. Preserve the original image and OCR output as evidence under the retention/access policy. Use de-identified fixtures for tests.
+
+Deduplicate identical uploads using content hashes while still allowing the same receipt image to be deliberately linked to multiple relevant records when reviewed. Support multi-page/long receipts, image rotation/cropping, poor lighting, and duplicate/near-duplicate images. Treat QR codes, barcodes, and embedded text as untrusted data; do not follow embedded links or execute content.
 
 Validate totals and flag discrepancies. Preserve the original image and OCR output as evidence under the retention/access policy. Use de-identified fixtures for tests.
 
@@ -86,6 +97,10 @@ A local LLM may interpret ambiguous descriptions and explanations and suggest ca
 Processing boundary:
 
 `untrusted input → structured suggestion → schema and domain validation → deterministic application or user confirmation`
+
+The model is an assistant to classification, not an authority over the ledger.
+
+A user correction has higher authority than an automated suggestion. Rule precedence and conflict handling must be deterministic, explainable, and tested. A learned rule must record its scope (merchant, item, recipient, account, member, or other context), provenance, confidence, and optional expiry/review status; do not generalize a one-off answer globally without evidence.
 
 The model is an assistant to classification, not an authority over the ledger.
 
