@@ -100,14 +100,14 @@ Keep migration feasible through repository-owned export/migration paths and auto
 ## Synchronization protocol
 
 The protocol between cloud services and the PC must define:
-- Stable identifiers for source events, clarification requests, answers, and acknowledgements.- Stable identifiers for source events, clarification requests, answers, manual-change commands, evidence objects, and acknowledgements.
+- Stable identifiers for source events, clarification requests, answers, manual-change commands, evidence objects, and acknowledgements.
 - Idempotency behavior for duplicate deliveries and retries.
 - Authentication and authorization for every client.
-- Durable pending states and explicit acknowledgement.- Durable pending states and explicit acknowledgement. Acknowledge an event only after its payload or staged evidence reference is durably stored.
+- Durable pending states and explicit acknowledgement. Acknowledge an event only after its payload or staged evidence reference is durably stored.
 - Expiry, retry, and dead-letter/error handling.
 - Conflict detection when a record changes while a clarification is outstanding.
 - Versioning for API payloads and schema evolution.
-- Recovery and resynchronization after long offline periods.- Recovery and resynchronization after long offline periods.
+- Recovery and resynchronization after long offline periods.
 - Pagination/cursors, tombstones, payload size limits, retention, and compatibility rules for schema/API versions.
 - Conflict outcomes and user-visible status for queued edits; no silent last-write-wins for financial records.
 
@@ -123,7 +123,7 @@ A clarification answer must not be applied to a different or already-invalidated
 - Services expose health, queue age, retry, and failure status without leaking financial details.
 - Hosting provider, exact queue technology, sync transport, and deployment topology remain open decisions pending verification and benchmarks.
 
-## Data flow## Evidence storage and synchronization
+## Evidence storage and synchronization
 
 The database and evidence files form one recoverable dataset. Store evidence outside the SQLite database where practical, but link it by immutable ID and content hash. Define upload limits, supported formats, malware/content validation, encryption in transit and at rest, retention, and deletion behavior. A database restore without its referenced evidence is an incomplete restore. Cloud staging must be temporary and must not become the only copy of a receipt.
 
