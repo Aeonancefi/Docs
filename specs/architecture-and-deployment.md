@@ -27,6 +27,16 @@ Cloud services are limited to event collection, webhook handling, Telegram deliv
 
 The local worker fetches cloud work, validates it against canonical local data, applies it idempotently, and acknowledges completion. The PC initiates authenticated outbound connections where practical. Do not expose SQLite, Django administration, or an unrestricted PC API directly to the public internet.
 
+### Hosted Django while the PC is offline
+
+The hosted Django application cannot directly read or write the authoritative SQLite file. If offline access is offered, it may use a limited, last-synchronized read projection and a durable command queue:
+- Display the last synchronization time and mark stale data clearly.
+- Queue user edits as commands referencing stable operation IDs and the version last viewed; do not present them as committed ledger changes.
+- On PC reconnect, validate permissions, operation version, and domain invariants before applying each command.
+- Reject or request user resolution for conflicting/stale commands; preserve the original request and outcome.
+- Keep the cloud projection minimal and derived. It is a cache, not an independently editable ledger or authority for categories and balances.
+- If this behavior is not implemented, make the hosted Django interface explicitly unavailable or read-only while the PC is offline rather than implying that edits have been saved.
+
 ## Cloud collector and clarification service
 
 The lightweight cloud service should:
@@ -39,6 +49,8 @@ The lightweight cloud service should:
 - Synchronize them with the PC on reconnect using stable IDs, idempotency, expiry/retry policies, and explicit delivery/acknowledgement states.
 
 The cloud queue is transport/workflow state only. The PC remains canonical and validates/applies answers. Keep the hosted service stateless where practical, but do not sacrifice durable queue behavior.
+
+The same boundary applies to manual changes submitted through hosted Django: cloud storage may retain a pending command and its delivery status, but only the PC-side domain service commits it to the authoritative ledger. The cloud must not independently calculate or finalize balances, categories, refunds, or financial reports.
 
 If the chosen free host sleeps or cannot guarantee webhook delivery/background execution, verify Telegram webhook retry behavior and use a reliable persisted queue or a suitable always-on service. Do not rely on an unverified sleeping web host as the only durable event receiver.
 
@@ -58,6 +70,8 @@ When available, the laptop should:
 
 The worker must tolerate long offline periods, duplicate deliveries, retries, and interrupted processing.
 
+The local worker is the only component that performs authoritative local writes when the PC database is offline from other services. Django and Telegram adapters call domain services through authenticated local interfaces or submit commands through the synchronization service; they must not each implement separate accounting logic.
+
 ## Database
 
 Start with SQLite on the PC as the lightweight default. Keep all database access behind finance-core/service interfaces; Telegram, Django, and workers must not be coupled to SQL implementation details.
@@ -72,6 +86,8 @@ Required SQLite practices:
 
 Never share the SQLite database file with cloud services. Never place the live database on Google Drive or another network/synchronization filesystem.
 
+Store receipt images and other binary evidence in a managed evidence store with stable IDs, hashes, access controls, and retention metadata. The PC's evidence store is authoritative alongside the database. If a Telegram photo arrives while the PC is offline, stage it in encrypted temporary cloud object storage, queue its opaque object reference and checksum, and transfer it to the PC before acknowledging full ingestion. Delete cloud staging copies after successful transfer/verification or their defined expiry. Do not put receipt images in Git or GitHub backups as ordinary repository files.
+
 Define measurable migration triggers for PostgreSQL or another server database:
 - Sustained write contention.
 - Multiple independent writers that cannot be serialized safely.
@@ -84,14 +100,16 @@ Keep migration feasible through repository-owned export/migration paths and auto
 ## Synchronization protocol
 
 The protocol between cloud services and the PC must define:
-- Stable identifiers for source events, clarification requests, answers, and acknowledgements.
+- Stable identifiers for source events, clarification requests, answers, and acknowledgements.- Stable identifiers for source events, clarification requests, answers, manual-change commands, evidence objects, and acknowledgements.
 - Idempotency behavior for duplicate deliveries and retries.
 - Authentication and authorization for every client.
-- Durable pending states and explicit acknowledgement.
+- Durable pending states and explicit acknowledgement.- Durable pending states and explicit acknowledgement. Acknowledge an event only after its payload or staged evidence reference is durably stored.
 - Expiry, retry, and dead-letter/error handling.
 - Conflict detection when a record changes while a clarification is outstanding.
 - Versioning for API payloads and schema evolution.
-- Recovery and resynchronization after long offline periods.
+- Recovery and resynchronization after long offline periods.- Recovery and resynchronization after long offline periods.
+- Pagination/cursors, tombstones, payload size limits, retention, and compatibility rules for schema/API versions.
+- Conflict outcomes and user-visible status for queued edits; no silent last-write-wins for financial records.
 
 A clarification answer must not be applied to a different or already-invalidated operation. Preserve enough context/version information to detect stale answers and ask again when necessary.
 
@@ -104,6 +122,10 @@ A clarification answer must not be applied to a different or already-invalidated
 - Secrets are injected through deployment configuration, not source control.
 - Services expose health, queue age, retry, and failure status without leaking financial details.
 - Hosting provider, exact queue technology, sync transport, and deployment topology remain open decisions pending verification and benchmarks.
+
+## Data flow## Evidence storage and synchronization
+
+The database and evidence files form one recoverable dataset. Store evidence outside the SQLite database where practical, but link it by immutable ID and content hash. Define upload limits, supported formats, malware/content validation, encryption in transit and at rest, retention, and deletion behavior. A database restore without its referenced evidence is an incomplete restore. Cloud staging must be temporary and must not become the only copy of a receipt.
 
 ## Data flow
 
