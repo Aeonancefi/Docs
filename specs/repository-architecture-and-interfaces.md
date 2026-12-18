@@ -196,6 +196,10 @@ Every repository owns its tests, CI, dependency declarations, and technical READ
 
 Use semantic package versions for shared Python libraries. Pin exact compatible versions/commits in the assembly repository. A contract change must state whether it is backward compatible; deploy consumers before producers for additive changes, and use explicit version transitions for breaking changes. Do not coordinate compatibility by silently copying files between repositories.
 
+## Applied AI engineering stack
+
+The technology choices, agent/RAG/MCP adoption gates, C++ inference track, evaluation, observability, security practices, and vacancy-derived learning objectives are defined in [AI engineering stack and practices](ai-engineering-stack-and-practices.md). Follow that document when introducing model-runtime or agent orchestration dependencies; do not add frameworks to the core domain.
+
 ## Decisions deliberately deferred
 
 Do not choose a cloud queue/database, hosting provider, OCR model, LLM, exact decryption method, or PostgreSQL migration date before testing. Keep provider credentials, deployment secrets, and user data out of repository source. Split or merge repositories only when independent deployment, dependency isolation, ownership, or CI cost demonstrates a real need.
