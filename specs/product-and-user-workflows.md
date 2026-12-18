@@ -32,7 +32,7 @@ Telegram is the primary everyday interface for both household members.
 - Deleting a user reply may retract its contribution only if deletion events are reliably observable through the selected Telegram client. Do not promise this through Bot API alone; verify whether the owner Telethon client can observe deletions in the actual group. If unavailable, users can edit the reply to explicitly withdraw or correct it.
 - Prefer native Telegram interactions: reply to the transaction and edit that reply when correcting it. Add buttons or commands only where they materially reduce ambiguity; do not require users to learn a command vocabulary.
 - Make recent operations easy to find and correct. Ask for confirmation only before destructive financial changes.
-- The second household member should be able to add cash income/expenses, correct recent operations, assign categories, explain ambiguous purchases, and attach receipts with minimal typing.
+- Both household members should be able to add cash income/expenses, correct recent operations, assign categories, explain ambiguous purchases, and attach receipts with minimal typing.
 
 The user-account client and Bot API bot have separate identities, permissions, and credentials.
 
@@ -120,7 +120,7 @@ Investigate the free Django hosting service with the approximately 500 MB limit 
 
 The hosted environment may run the Django interface and a lightweight Telegram Bot API webhook/clarification service. It must not host the authoritative transaction database or local inference.
 
-## Acceptance outcomes## Clarification behavior
+## Clarification behavior
 
 Questions should include enough context to identify the operation, offer concise choices where possible, and accept a short free-text answer. Do not silently finalize an unresolved operation when the user does not answer. Expire or remind according to a configurable policy, without losing the pending state. Reuse an answer as a future rule only when its scope is clear; keep rules inspectable, editable, and removable. Conflicting or low-confidence rules must fall back to asking.
 
