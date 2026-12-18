@@ -81,7 +81,7 @@ Bot:
   "Face cream is skincare; coffee is groceries."
 
 You:
-  [replies] Face cream is skincare.
+  [edits the original reply] Face cream is skincare.
   Coffee is groceries.
 
 Bot:
@@ -177,7 +177,7 @@ Do not create all repositories upfront. The first vertical slice needs only dura
 ## First delivery sequence
 
 1. Verify Monobank event delivery, Bot API delivery, and cloud persistence.
-2. Deliver new Monobank card transaction notifications to the owner's Telegram bot.
+2. Deliver new Monobank card transaction notifications to the shared household Telegram group.
 3. Accept authorized text replies and associate them with the correct notification.
 4. Accept receipt photos, set up basic local OCR, and investigate/implement supported receipt decoding.
 5. Introduce the first local SQLite financial database with convenient manual access.
