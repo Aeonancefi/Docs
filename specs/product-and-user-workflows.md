@@ -27,11 +27,11 @@ Telegram is the primary everyday interface for both household members.
 
 - Use Telethon for a user-account client authenticated as the owner's Telegram account. Its permitted interactions are subject to Telegram API rules and account security.
 - Use a separate Telegram Bot API bot for automated prompts, clarification questions, reminders, and status notifications.
-- A transaction message should accept a receipt photo, product list, explanation, or correction as a reply. Use the reply relationship to associate it with the referenced operation when unambiguous.
+- A transaction message should accept a receipt photo, product list, or explanation as a reply. Associate the reply with the bot notification using chat ID and message ID; link it to the canonical operation when the PC has processed the corresponding source event.
 - Editing a user reply must update the stored input and trigger reprocessing of the affected transaction decision. Re-evaluate the edited content against current evidence and rules; replace conclusions derived from the prior version rather than stacking a second answer. Preserve message edit/version history for audit and safe retries. This edits the answer, not the bank transaction itself.
 - Deleting a user reply may retract its contribution only if deletion events are reliably observable through the selected Telegram client. Do not promise this through Bot API alone; verify whether the owner Telethon client can observe deletions in the actual group. If unavailable, users can edit the reply to explicitly withdraw or correct it.
 - Prefer native Telegram interactions: reply to the transaction and edit that reply when correcting it. Add buttons or commands only where they materially reduce ambiguity; do not require users to learn a command vocabulary.
-- Make recent operations easy to find and correct. Require explicit confirmation for destructive financial changes.
+- Make recent operations easy to find and correct. Ask for confirmation only before destructive financial changes.
 - The second household member should be able to add cash income/expenses, correct recent operations, assign categories, explain ambiguous purchases, and attach receipts with minimal typing.
 
 The user-account client and Bot API bot have separate identities, permissions, and credentials.
