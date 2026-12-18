@@ -33,7 +33,7 @@ The user-account client and bot have different identities, permissions, and cred
 1. **Monobank:** card transactions and account events, collected through a lightweight publicly reachable webhook/API service. Persist events before acknowledging them; process later and make ingestion idempotent.
 2. **Cash:** quick manual income and expense entries through Telegram.
 3. **Paper receipts:** photos sent as replies to operation messages or submitted directly. Extract receipt metadata and individual line items.
-4. **Silpo:** retrieve digital receipts and item-level purchase data where supported by the official integration or a separately maintained adapter. Official Silpo MCP and unofficial clients are research candidates, not assumed stable dependencies.
+4. **Silpo:** automatically retrieve digital receipts and item-level purchase data through an MCP connection when the official Silpo MCP is available and usable. Keep the integration behind an adapter; verify availability, authentication, terms, and reliability. Unofficial clients are fallback research candidates, not assumed stable dependencies.
 5. **Future sources:** keep ingestion extensible, but add integrations only for concrete needs.
 
 ## Automation and accounting
@@ -45,7 +45,7 @@ Use deterministic rules first: merchant aliases, MCC/category hints, transaction
 Expected behavior:
 - Known grocery merchants → groceries, without a question.
 - Known subscriptions and recurring services → configured categories.
-- Transfers between the two household members → internal household transfers, without clarification prompts.
+- Transfers between you and your girlfriend → internal household transfers, without clarification prompts. Recognize both directions and exclude these movements from income/expense totals.
 - Transfers to friends, cosmetics, coffee, and ambiguous merchants → ask only when existing rules and context are insufficient.
 - An explanation such as "cosmetics and skincare" classifies the current operation and may teach a cautious reusable rule.
 - Never invent amounts, receipt lines, or missing evidence. Low confidence creates a question, not a guess.
@@ -92,6 +92,8 @@ Build a Django website for monthly and annual household statistics, with clear v
 - Household totals and per-member views where useful.
 
 Reports distinguish gross purchases, refunds, and net spending. Category and item drill-downs explain how totals were calculated. The site does not host local inference.
+
+**Hosting constraint:** target a free Django hosting service with the approximately **500 MB limit** you identified. Verify what the provider's 500 MB limit measures (storage, memory, database, or another quota), plus runtime, database persistence, sleep behavior, and request limits before selecting it. Keep the hosted site lightweight; laptop-side OCR and LLM processing must remain independent of the hosting provider.
 
 ## Manual operation management and categories
 
