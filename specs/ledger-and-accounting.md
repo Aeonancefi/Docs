@@ -24,7 +24,7 @@ Model account ownership and household attribution explicitly. Distinguish a paym
 - Use exact decimal/integer minor-unit arithmetic. Never use binary floating point for ledger amounts.
 - Store currency explicitly per operation and per relevant source amount. Do not assume all operations use UAH.
 - Define currency precision and rounding rules.
-- Preserve original source amount/currency when conversion is introduced; conversion must record rate, source, and timestamp.- Preserve original source amount/currency when conversion is introduced; conversion must record rate, source, and timestamp.
+- Preserve original source amount/currency when conversion is introduced; conversion must record rate, source, and timestamp.
 - Define a household reporting currency as configuration, not a hard-coded assumption. Show original amounts and currencies alongside converted totals.
 - Define conversion-rate selection, date (transaction/settlement/reporting), precision, and rounding policy. Never silently combine unlike currencies.
 - Store timestamps in a consistent UTC representation and retain the relevant local timezone/context for user-facing dates and reporting.
@@ -66,7 +66,7 @@ Support:
 - Discounts, taxes, tips, quantities, and unit prices.
 - Arithmetic validation and discrepancy flags.
 - Partial or incomplete receipts.
-- Confidence and explanation for automatic matching.- Confidence and explanation for automatic matching.
+- Confidence and explanation for automatic matching.
 - Item/category allocations whose sum reconciles exactly to the operation total after discounts, taxes, tips, and rounding. Preserve any unallocated difference explicitly rather than silently dropping it.
 
 ## Refunds and returns
@@ -82,7 +82,7 @@ Refunds are linked financial events, not generic income.
 
 Never silently rewrite the original purchase to make a refund disappear.
 
-## Internal household transfers## Accounts, balances, and cash
+## Accounts, balances, and cash
 
 Maintain account-level movements and balances for bank accounts, cards where separately relevant, and cash. Support opening balances with an effective date, imported balance snapshots/statements where available, and reconciliation against provider-reported or physically counted balances. A balance discrepancy must create a reviewable reconciliation item or explicit adjustment with a reason; it must not silently rewrite transaction history.
 
@@ -96,7 +96,7 @@ Transfers between the owner and girlfriend are internal movements in both direct
 - Do not ask for clarification for recognized household transfers.
 - Link both sides when both are represented in source data.
 - Exclude internal transfers from household income and expense totals.
-- Avoid double counting when only one side is observed.- Avoid double counting when only one side is observed.
+- Avoid double counting when only one side is observed.
 - Treat transfers between the household's own accounts, including bank-to-cash withdrawals, as transfers. Transfers to external people are not automatically internal; classify them as expense, repayment, gift, or another configured purpose only from evidence or clarification.
 - Keep transfers visible in account-level cash-flow views.
 
@@ -122,7 +122,7 @@ The owner controls the canonical category taxonomy. Every finalized income/expen
 - Archive/disable prevents new assignments but retains historical records.
 - Category merge or historical reassignment is explicit, auditable, and reversible where practical.
 - Classification rules and LLM suggestions must reference existing category IDs, not free-form invented category names.
-- Internal transfer classification is separate from income/expense categories.- Internal transfer classification is separate from income/expense categories.
+- Internal transfer classification is separate from income/expense categories.
 - Define whether categories apply at operation level, item-allocation level, or both. Where item-level categories are used, operation totals must reconcile to their allocations.
 - Rule precedence must be deterministic and documented (for example, explicit user correction over a specific merchant/item mapping over broad heuristics). Detect conflicting rules rather than relying on incidental query order.
 
@@ -134,7 +134,7 @@ Reports must distinguish:
 - Net spending.
 - Income.
 - Internal transfers (excluded from household income/expense totals).
-- Cash versus card/account activity.- Cash versus card/account activity.
+- Cash versus card/account activity.
 - Account balances and account-to-account transfers.
 - Pending authorizations versus posted/settled operations where available.
 - Original currency amounts and converted household totals with the applied rate metadata.
