@@ -24,7 +24,7 @@ Required engineering properties:
 - Full, partial, delayed, and ambiguous refunds.
 - Discounts, taxes, tips, split purchases, and multiple receipts.
 - Manual edits, voids, duplicate merges, and audit history.
-- Currency precision, rounding, and timezone boundaries.- Currency precision, rounding, and timezone boundaries.
+- Currency precision, rounding, and timezone boundaries.
 - Multi-currency conversion and reporting-rate reproducibility.
 - Pending authorization → posted transaction reconciliation, declines, reversals, and chargebacks.
 - Bank-to-cash withdrawals, cash deposits, opening balances, cash-count reconciliation, and account balance discrepancies.
@@ -36,7 +36,7 @@ Required engineering properties:
 - Worker interruption during processing.
 - Repeated clarification answers.
 - Expired, stale, unauthorized, or conflicting answers.
-- Cloud queue acknowledgement and reconnect synchronization.- Cloud queue acknowledgement and reconnect synchronization.
+- Cloud queue acknowledgement and reconnect synchronization.
 - Hosted Django stale read projections and queued commands while the PC is offline.
 - Conflicting edits, optimistic concurrency, rejected commands, and user-visible outcomes.
 - Temporary evidence staging, transfer verification, expiry, and cleanup.
@@ -51,7 +51,7 @@ Required engineering properties:
 - Deterministic rule tests that do not require an LLM.
 
 ### Operations and recovery
-- Backup creation, integrity verification, retention, and restore.- Backup creation, integrity verification, retention, and restore.
+- Backup creation, integrity verification, retention, and restore.
 - Full recovery of both database and referenced receipt/evidence files.
 - Encryption-key loss/rotation and recovery from an independently stored key copy.
 - Migration testing against a backup copy.
@@ -82,7 +82,7 @@ The cloud event/message inbox used in the first iterations is transport storage 
 - Measure SQLite write contention and lock/retry rates before deciding whether to migrate to PostgreSQL.
 - Verify Silpo access method, authentication, terms, and item-level data completeness before committing to an adapter.
 
-## Release and operational readiness## Cross-document consistency
+## Cross-document consistency
 
 The product spec defines user-visible behavior; the architecture spec defines deployment and trust boundaries; the ledger spec defines financial invariants; the integration spec defines source/model adapters; the security spec defines controls; and this document defines verification. When requirements overlap, keep one canonical detailed definition and link to it rather than allowing conflicting copies. Shared API/schema contracts must be versioned and compatibility-tested.
 
