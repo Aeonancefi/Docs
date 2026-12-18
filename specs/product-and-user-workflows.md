@@ -34,6 +34,8 @@ Telegram is the primary everyday interface for both household members.
 
 The user-account client and Bot API bot have separate identities, permissions, and credentials.
 
+The owner uses the Telethon client under the owner's own Telegram account; the girlfriend's convenient interface is the separate Bot API bot. Both remain Telegram interfaces, but they are not interchangeable: the bot can message a user only after that user has initiated the bot or otherwise made messaging possible under Telegram's rules. Verify Telegram platform rules and account restrictions before deployment. Never use the owner session to access chats or data outside the owner's explicit scope. Attribute every action to the actual household member and verify Telegram numeric user IDs against an allowlist.
+
 ### Django
 
 Django is the owner's full management and reporting interface, not a requirement for routine bookkeeping.
@@ -45,8 +47,20 @@ It must support:
 - Reviewing operation history and automated decisions.
 - Monthly and annual reports with category, item, merchant, recipient, cash/card, income, expense, refund, and net cash-flow breakdowns.
 - Pie/donut charts, trends, comparisons, and drill-downs that explain how totals were calculated.
+- Account balances and movements, cash withdrawals/deposits, pending versus posted bank activity, and household/member attribution.
+- Multi-currency reports show original amounts and a clearly identified converted household total using a documented rate/date policy.
 
 Imported and manually entered operations use the same canonical ledger, validation, audit, and reconciliation rules.
+
+### Operation entry and review
+
+Manual entry must capture the information relevant to the operation type: amount, currency, date/time, account or payment source, operation kind, category, counterparty/merchant, description, and optional item allocations/evidence. Defaults may reduce typing but must remain visible and editable. Support income, expenses, internal transfers, refunds/returns, and explicit adjustments. Do not silently treat a bank authorization, pending card operation, declined operation, reversal, or final posted transaction as separate expenses.
+
+Support shared household expenses and member attribution without assuming every operation belongs equally to both members. Make ownership/attribution and any split explicit and editable. Category is the primary classification; optional tags are supplementary and must not become a competing category system.
+
+### Cash handling
+
+Cash income and expenses affect the configured cash account. A cash withdrawal from a bank/card account is an internal transfer into cash, not an expense; a cash deposit back to a bank account is the reverse transfer. Support opening cash balances, cash-count reconciliation, and explicit adjustment entries with a reason and audit history. Never silently overwrite a calculated balance to match a physical count.
 
 ## Categories and learned definitions
 
@@ -103,6 +117,10 @@ Returns are first-class ledger events.
 Investigate the free Django hosting service with the approximately 500 MB limit identified by the owner. Verify what the quota measures, runtime, persistence, sleep behavior, request limits, webhook behavior, and background execution before choosing it.
 
 The hosted environment may run the Django interface and a lightweight Telegram Bot API webhook/clarification service. It must not host the authoritative transaction database or local inference.
+
+## Acceptance outcomes## Clarification behavior
+
+Questions should include enough context to identify the operation, offer concise choices where possible, and accept a short free-text answer. Do not silently finalize an unresolved operation when the user does not answer. Expire or remind according to a configurable policy, without losing the pending state. Reuse an answer as a future rule only when its scope is clear; keep rules inspectable, editable, and removable. Conflicting or low-confidence rules must fall back to asking.
 
 ## Acceptance outcomes
 
