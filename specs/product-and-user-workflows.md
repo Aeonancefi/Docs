@@ -27,9 +27,10 @@ Telegram is the primary everyday interface for both household members.
 
 - Use Telethon for a user-account client authenticated as the owner's Telegram account. Its permitted interactions are subject to Telegram API rules and account security.
 - Use a separate Telegram Bot API bot for automated prompts, clarification questions, reminders, and status notifications.
-- A transaction message should accept a receipt photo or explanation as a reply. Use the reply relationship to associate evidence with the referenced operation when unambiguous.
-- Support conversational operations, contextual buttons/replies, and compact commands. Common actions must not require memorizing command syntax.
-- Make recent operations easy to find and correct. Require explicit confirmation for destructive actions.
+- A transaction message should accept a receipt photo, product list, explanation, or correction as a reply. Use the reply relationship to associate it with the referenced operation when unambiguous.
+- A user may delete their own reply to retract the answer or correction represented by that message. The system should remove that message's effect from the current interpretation, restore the prior value or reopen the affected question, and retain an appropriate audit record. This is answer retraction, not transaction deletion, reversal, or undo.
+- Prefer native Telegram interactions: reply to the transaction, send a corrected reply, or delete your own reply. Add buttons or commands only where they materially reduce ambiguity; do not require users to learn a command vocabulary.
+- Make recent operations easy to find and correct. Require explicit confirmation for destructive financial changes.
 - The second household member should be able to add cash income/expenses, correct recent operations, assign categories, explain ambiguous purchases, and attach receipts with minimal typing.
 
 The user-account client and Bot API bot have separate identities, permissions, and credentials.
