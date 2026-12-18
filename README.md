@@ -33,7 +33,7 @@ The user-account client and bot have different identities, permissions, and cred
 1. **Monobank:** card transactions and account events, collected through a lightweight publicly reachable webhook/API service. Persist events before acknowledging them; process later and make ingestion idempotent.
 2. **Cash:** quick manual income and expense entries through Telegram.
 3. **Paper receipts:** photos sent as replies to operation messages or submitted directly. Extract receipt metadata and individual line items.
-4. **Silpo:** automatically retrieve digital receipts and item-level purchase data through an MCP connection when the official Silpo MCP is available and usable. Keep the integration behind an adapter; verify availability, authentication, terms, and reliability. Unofficial clients are fallback research candidates, not assumed stable dependencies.
+4. **Silpo:** automatically retrieve digital receipts and item-level purchase data through either the official MCP connection or a direct API/client integration. MCP and direct access are alternative adapters behind one stable integration interface; choose based on verified availability, authentication, terms, reliability, and maintainability. Do not make the rest of the system depend on one Silpo transport.
 5. **Future sources:** keep ingestion extensible, but add integrations only for concrete needs.
 
 ## Automation and accounting
@@ -93,7 +93,7 @@ Build a Django website for monthly and annual household statistics, with clear v
 
 Reports distinguish gross purchases, refunds, and net spending. Category and item drill-downs explain how totals were calculated. The site does not host local inference.
 
-**Hosting constraint:** target a free Django hosting service with the approximately **500 MB limit** you identified. Verify what the provider's 500 MB limit measures (storage, memory, database, or another quota), plus runtime, database persistence, sleep behavior, and request limits before selecting it. Keep the hosted site lightweight; laptop-side OCR and LLM processing must remain independent of the hosting provider.
+**Web hosting constraint:** investigate the free Django hosting service with the approximately **500 MB limit** you identified. Verify what that quota measures, plus runtime, database persistence, sleep behavior, and request limits. This hosting option is for the web interface only; it does not change the requirement that the authoritative transaction and category database lives on your PC.
 
 ## Manual operation management and categories
 
@@ -118,6 +118,8 @@ Manual bookkeeping is a core feature, not an administrative afterthought. Import
 - Every posted income or expense operation must be assigned to an active user-defined category or an explicitly configured system category. Draft/unresolved operations may remain uncategorized only while visibly awaiting classification.
 - Categories are canonical shared data used by bank imports, cash entries, receipts, item allocations, rules, bot prompts, and reports. Do not create separate category lists in each component.
 - Deterministic rules and the local LLM may suggest category assignments, but must use the configured taxonomy; they must never silently invent categories.
+- When the bot encounters an unknown merchant/source, recipient, item, or category/tag, it asks a concise contextual question instead of guessing. The answer can create or update a reusable, canonical local definition or mapping (with confirmation where the answer is ambiguous), so future matching operations are handled automatically.
+- Store learned aliases, source mappings, and classification rules in the same authoritative database as the category definitions; make them editable and auditable through Django.
 - Category edits must preserve historical reporting semantics. Renaming a category does not rewrite history; merging or reassigning categories is an explicit audited operation. Archiving prevents new assignments but keeps historical records and reports intact.
 - Internal household transfers use a dedicated transfer classification and are excluded from income/expense totals to prevent double counting.
 
@@ -190,6 +192,12 @@ Avoid premature repository creation: confirm boundaries against dependency direc
 - Never commit Telegram session files, bot tokens, Monobank tokens, passwords, private keys, receipt photos, or real transaction exports.
 - Use least-privilege credentials and separate secrets for the user client, bot, collector, and integrations.
 - Encrypt backups and sensitive stored data; define retention and restore procedures.
+- The PC is the authoritative host for the transaction ledger, category/tag definitions, learned aliases/rules, and related metadata. Start with SQLite as the lightweight default; keep database access behind the finance-core/service layer rather than coupling Telegram, Django, and workers directly to SQL details.
+- Use SQLite transactions, foreign keys, uniqueness/idempotency constraints, WAL mode where appropriate, bounded busy-timeout/retry handling, and short write transactions. Route concurrent writes through a controlled application-level write path/queue; never assume SQLite supports multiple simultaneous writers.
+- Back up the database automatically to Google Drive and to a private GitHub repository in the organization. Encrypt backups before they leave the PC; never commit plaintext financial data, credentials, Telegram sessions, or encryption keys. Use consistent SQLite snapshots/backup tooling rather than copying a live database file, and test restore regularly.
+- Treat GitHub as a secondary encrypted backup destination, not the live database or a transaction-by-transaction event log. Define snapshot cadence, retention, repository size controls, and recovery procedures so Git history does not grow without bound.
+- Keep database schema changes versioned and reproducible. Django migrations and Django admin may manage schema evolution and administrative data workflows where appropriate, while the canonical domain model remains in finance-core. Test migrations against a backup copy before production use.
+- Define measurable migration triggers for PostgreSQL or another server database: sustained write contention, multiple independent writers that cannot be serialized safely, remote/network database access, unacceptable lock/retry rates, or database size/availability needs. Keep migrations feasible through a repository-owned migration/export path and automated integrity checks.
 - Treat Telegram messages, receipt text, and model outputs as untrusted input.
 - Require explicit user confirmation for ambiguous financial corrections. Never initiate bank transfers or other financial actions.
 - Keep an audit trail for automatic decisions and user overrides.
