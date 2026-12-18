@@ -131,7 +131,7 @@ Tasks:
 2. Use SQLite on the PC, SQLAlchemy 2.x, and Alembic migrations. Enable foreign keys, unique constraints, idempotency, short transactions, and WAL where appropriate.
 3. Define exact money representation, explicit currency, timestamps/timezone, operation types, pending/posted status, and source provenance.
 4. Implement domain services for create, correct, void, list/search, and attach evidence. All writes pass through these services.
-5. Provide convenient local manual access. Prefer a minimal local-only Django admin/interface or another simple local UI backed by the same services; do not expose it publicly in this iteration.
+5. Provide convenient local manual access through a minimal local-only Django interface. It may use read-only projections for listing/search, but every create/edit/void action must call finance-core services; do not create a second writable Django ORM model. Bind it to localhost and do not expose it publicly. This establishes the `django-web` repository early; hosted deployment, reports, and advanced administration remain in Iteration 7.
 6. Import the previously collected Monobank events and text/photo evidence through an idempotent adapter. Preserve raw source data separately from financial interpretations.
 7. Provide a basic export and consistent backup/restore command before routine use.
 
