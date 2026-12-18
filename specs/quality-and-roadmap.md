@@ -60,18 +60,19 @@ Required engineering properties:
 
 ## Initial delivery order
 
-1. **Domain foundation:** define canonical ledger, household members, accounts, categories, operation lifecycle, audit model, and shared contracts.1. **Domain foundation:** define canonical ledger, household members and permissions, bank/card/cash accounts, opening balances, categories, operation lifecycle, item allocations, audit model, and shared contracts.
-2. **Local persistence:** implement SQLite behind finance-core services, idempotency, controlled writes, migrations, and tested encrypted backups.
-3. **Synchronization:** define authenticated cloud-to-PC protocol, durable event intake, clarification queue, acknowledgements, retries, and offline recovery.3. **Synchronization:** define authenticated cloud-to-PC protocol, durable event intake, clarification and manual-command queues, stale read projections, evidence staging, acknowledgements, retries, and offline recovery.
-4. **Telegram workflows:** add Telethon owner client, Bot API clarification bot, cash operations, receipt replies, and authorized user flows.
-5. **Monobank:** implement event collection, normalization, durable persistence, and reconciliation.
-6. **Receipt processing:** add image preprocessing, Ukrainian OCR, parsing, arithmetic validation, and matching.
-7. **Categorization:** add deterministic rules, learned mappings, minimal clarification, and optional local LLM fallback.
-8. **Refunds and Silpo:** implement refund reconciliation and Silpo digital receipt adapter(s), including item-level enrichment.
-9. **Django:** implement full operation/category management, review workflows, monthly/annual statistics, charts, and drill-downs.
-10. **Hardening:** benchmark local models, verify hosting limits, improve monitoring, privacy controls, recovery, and independent component CI.
+The canonical implementation sequence and iteration acceptance gates are maintained in [Implementation iterations](implementation-iterations.md). Do not maintain a competing phase order here.
 
-This order is a dependency-oriented starting plan, not a requirement to create every repository immediately. Confirm repository boundaries and interfaces before splitting implementation.
+The high-level order is:
+
+1. Verify Monobank delivery, Telegram Bot API delivery, and durable cloud intake.
+2. Deliver Monobank card transaction notifications to the owner's Telegram bot.
+3. Accept and associate authorized text replies.
+4. Accept receipt photos; implement basic local OCR and investigate supported receipt decoding.
+5. Introduce the first local SQLite financial database with convenient manual access.
+6. Configure the canonical category taxonomy, deterministic rules, and benchmarked local LLM categorization.
+7. Complete local synchronization, offline recovery, Django management/reporting, accounting completeness, additional providers, and operational hardening.
+
+The cloud event/message inbox used in the first iterations is transport storage only. It is not the financial ledger. The PC SQLite database introduced later is authoritative.
 
 ## Performance and deployment gates
 
