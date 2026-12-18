@@ -65,7 +65,7 @@ The canonical implementation sequence and iteration acceptance gates are maintai
 The high-level order is:
 
 1. Verify Monobank delivery, Telegram Bot API delivery, and durable cloud intake.
-2. Deliver Monobank card transaction notifications to the owner's Telegram bot.
+2. Deliver Monobank card transaction notifications to the shared household Telegram group.
 3. Accept and associate authorized text replies.
 4. Accept receipt photos; implement basic local OCR and investigate supported receipt decoding.
 5. Introduce the first local SQLite financial database with convenient manual access.
