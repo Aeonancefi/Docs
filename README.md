@@ -40,6 +40,7 @@ The PC remains authoritative. Cloud-side queues hold transport and clarification
 | [Security, data integrity, and recovery](specs/security-and-recovery.md) | Threats, credentials, network boundaries, audit, encrypted backups, recovery |
 | [Quality requirements and roadmap](specs/quality-and-roadmap.md) | Tests, quality gates, performance and deployment verification |
 | [Implementation iterations](specs/implementation-iterations.md) | Ordered delivery plan, iteration outcomes, acceptance gates, immediate first milestone |
+| [AI engineering stack and practices](specs/ai-engineering-stack-and-practices.md) | Vacancy research, Python/LLM/C++ stack, LangGraph, RAG, MCP, evaluation, observability, production practices, applied learning |
 
 The README is the short project entry point. Detailed requirements belong in the focused specifications. Update the owning specification when a requirement changes and keep this navigation current.
 
