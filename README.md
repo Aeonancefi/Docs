@@ -32,27 +32,29 @@ flowchart TD
     B --> C["Bot posts a transaction message with a stable reference"]
     B --> D["PC worker receives the event"]
     D --> E["finance-core creates or updates the canonical operation"]
-    C --> F["A household member replies to that message"]
-    F --> G["Bot stores the reply against the notification reference"]
-    G --> H["Cloud queues the reply and any attached evidence"]
-    H --> I["PC worker links the reply to the operation"]
-    E --> I
-    I --> J{"Receipt or extra details provided?"}
-    J -->|No| M["Apply known deterministic rules"]
-    J -->|Yes| K["Retrieve a matching Silpo receipt when available"]
-    K --> L["Otherwise process the supplied photo or text"]
-    L --> N["Validate and match evidence to the operation"]
-    K -->|Receipt found| N
-    N --> O["Apply deterministic rules; use local LLM only for ambiguity"]
-    M --> P{"Any material ambiguity or mismatch?"}
+    E --> F["Try to match an available Silpo digital receipt"]
+    C --> G["A household member replies to that message"]
+    G --> H["Bot stores the reply against the notification reference"]
+    H --> I["Cloud queues the reply and any attached evidence"]
+    I --> J["PC worker links the reply to the operation"]
+    E --> J
+    F --> K{"Digital receipt matched?"}
+    K -->|Yes| N["Validate and attach receipt evidence"]
+    K -->|No| L{"User supplied a receipt or details?"}
+    J --> L
+    L -->|Yes| M["Process supplied photo or text"]
+    L -->|No| O["Use transaction details and known rules"]
+    M --> N
+    N --> P["Apply deterministic rules; use local LLM only for ambiguity"]
     O --> P
-    P -->|No| Q["Save the operation and available allocations"]
-    P -->|Yes| R["Ask one focused question"]
-    R --> S["Member answers or edits the original reply"]
-    S --> T["Store the new reply revision and reprocess"]
-    T --> P
-    Q --> U["Make the operation available in Django reports"]
-    Q --> V["Learn a scoped rule only when justified"]
+    P --> Q{"Material ambiguity or mismatch?"}
+    Q -->|No| R["Save the operation and available allocations"]
+    Q -->|Yes| S["Ask one focused question"]
+    S --> T["Member answers or edits the original reply"]
+    T --> U["Store the new reply revision and reprocess"]
+    U --> P
+    R --> V["Make the operation available in Django reports"]
+    R --> W["Learn a scoped rule only when justified"]
 ```
 
 The cloud inbox can notify you and preserve replies while your laptop is offline. Replies are associated with the bot's transaction-message reference, not an assumed local ledger ID. The laptop later joins the queued event and replies, processes them, and updates the canonical ledger. Until then, the bot shows processing as pending.
