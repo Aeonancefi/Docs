@@ -2,7 +2,7 @@
 
 ## Architectural boundaries
 
-Implementation is split into independently testable repositories and assembled in the documentation/root repository through Git submodules. Do not build one monolithic application containing Telegram, Django, OCR/LLM workers, and all integrations.
+Keep clear module and dependency boundaries, but split code into separate repositories only when independent testing, dependencies, ownership, or deployment justify it. The `Platform` repository assembles the components through Git submodules when that assembly becomes necessary. Avoid both a tightly coupled monolith and premature microservices.
 
 Provisional component boundaries:
 - `telegram-client`: Telethon user-account client and Telegram workflows.
