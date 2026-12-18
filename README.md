@@ -24,39 +24,38 @@ The normal path should require almost no bookkeeping: a transaction arrives, the
 
 ### Everyday purchase: interaction graph
 
-The everyday interface is one shared Telegram group containing the two household members and the bot. The bot posts each transaction as a normal message; either member simply replies to or quotes that message. The reply itself identifies the transaction, so routine work does not depend on per-transaction inline keyboards or memorized commands.
+The everyday interface is one shared Telegram group containing both household members and the Bot API bot. The bot posts each transaction as a normal message; either member replies to that message. The reply is linked to the notification first, then to the canonical operation when the PC processes the event. Telethon is a supplementary owner-account client only for capabilities the Bot API cannot provide.
 
 ```mermaid
 flowchart TD
-    A["You pay by Monobank card"] --> B["Monobank sends transaction event"]
-    B --> C["Cloud intake stores event safely<br/>and prevents duplicate imports"]
-    C --> D["Bot sends transaction message"]
-    C --> E["Event syncs to your laptop"]
-    E --> F["finance-core creates or updates<br/>the canonical transaction"]
-    D --> G{"Can the purchase be<br/>understood automatically?"}
-    G -->|No receipt needed| H["Known merchant / rule / context<br/>classifies it"]
-    G -->|Receipt or details available| I["You reply to the transaction<br/>with a photo or product list"]
-    I --> J["System tries to retrieve a matching<br/>Silpo digital receipt when possible"]
-    J --> K{"Digital receipt found<br/>and matched?"}
-    K -->|Yes| N["Use digital receipt items"]
-    K -->|No| L["Laptop runs Ukrainian OCR<br/>and parses the photo or text"]
-    L --> M["Validate merchant, date, items,<br/>quantities, discounts and total"]
-    M --> O["Match evidence to the transaction"]
-    N --> O
-    O --> P["Apply deterministic category rules;<br/>use local LLM only for ambiguity"]
-    H --> Q["Reconcile transaction, receipt,<br/>items, allocations and total"]
-    P --> Q
-    Q --> R{"Evidence and totals<br/>consistent, confidence sufficient?"}
-    R -->|Yes| S["Save categorized operation<br/>and item allocations"]
-    R -->|No| T["Bot asks only the missing question<br/>or shows the mismatch"]
-    T --> U["You answer, choose, or correct"]
-    U --> V["Validate the answer and update<br/>the operation / item allocations"]
-    V --> Q
-    S --> W["Learn a scoped reusable rule<br/>when the answer supports one"]
-    W --> X["Operation is ready for reports"]
+    A["Monobank reports a card transaction"] --> B["Cloud stores the source event durably"]
+    B --> C["Bot posts a transaction message with a stable reference"]
+    B --> D["PC worker receives the event"]
+    D --> E["finance-core creates or updates the canonical operation"]
+    C --> F["A household member replies to that message"]
+    F --> G["Bot stores the reply against the notification reference"]
+    G --> H["Cloud queues the reply and any attached evidence"]
+    H --> I["PC worker links the reply to the operation"]
+    E --> I
+    I --> J{"Receipt or extra details provided?"}
+    J -->|No| M["Apply known deterministic rules"]
+    J -->|Yes| K["Retrieve a matching Silpo receipt when available"]
+    K --> L["Otherwise process the supplied photo or text"]
+    L --> N["Validate and match evidence to the operation"]
+    K -->|Receipt found| N
+    N --> O["Apply deterministic rules; use local LLM only for ambiguity"]
+    M --> P{"Any material ambiguity or mismatch?"}
+    O --> P
+    P -->|No| Q["Save the operation and available allocations"]
+    P -->|Yes| R["Ask one focused question"]
+    R --> S["Member answers or edits the original reply"]
+    S --> T["Store the new reply revision and reprocess"]
+    T --> P
+    Q --> U["Make the operation available in Django reports"]
+    Q --> V["Learn a scoped rule only when justified"]
 ```
 
-The cloud inbox can notify you and preserve replies while your laptop is offline. The laptop later processes the queued event and evidence; until then, the bot must show that processing is pending rather than pretending the local ledger has already been updated.
+The cloud inbox can notify you and preserve replies while your laptop is offline. Replies are associated with the bot's transaction-message reference, not an assumed local ledger ID. The laptop later joins the queued event and replies, processes them, and updates the canonical ledger. Until then, the bot shows processing as pending.
 
 ### Example conversation
 
@@ -103,7 +102,7 @@ The bot should keep each question attached to its transaction and each answer at
 - Replace a receipt, attach another receipt, or detach a wrongly matched one.
 - Correct the amount, category, merchant, item, quantity, or account, with an audit trail.
 
-The bot should update the existing operation, not create a second expense for every correction or repeated upload. Editing a user's reply replaces that input and triggers reprocessing; it never reverses the underlying bank transaction. Deletion-based retraction is supported only if the chosen Telegram client can reliably observe message-deletion events in the household group. A correction overrides an automated suggestion; learned rules are scoped and editable, and a one-time answer must not silently become a universal rule. Prefer ordinary replies and native message editing; do not add correction buttons or commands.
+The bot updates the existing operation rather than creating another expense. Editing a reply replaces its previous content and triggers idempotent reprocessing; it does not reverse the bank transaction. A correction overrides an automated suggestion. Learned rules remain scoped and editable; a one-time answer must not silently become universal.
 
 ### Other common paths
 
@@ -133,9 +132,9 @@ Keep the canonical definitions visible in Telegram rather than burying them in c
 - Reusable classification rules and their scope.
 - Accounts and payment sources.
 
-The bot should be able to show these lists, add or rename an entry, archive an obsolete one, and explain where a rule is used. These chats are an accessible management surface, not separate databases: every change updates the same canonical definitions used by transaction processing and Django, with validation and audit history. The owner can still perform complete management in Django.
+The bot should be able to show these lists, add or rename an entry, archive an obsolete one, and explain where a rule is used. Any Telegram management surface is only a view over the canonical database, not a separate source of truth. Changes use the same validation and audit history as Django. The owner can still perform complete management in Django.
 
-You can also ask the bot for useful information without referring to a transaction: show this month's spending, compare categories, find uncategorized operations, list pending questions, explain a total, or find a transaction. Requests that change financial data or shared definitions must identify the intended change and be confirmed when ambiguous.
+You can also ask the bot for useful information without referring to a transaction: show this month's spending, compare categories, find uncategorized operations, list pending questions, explain a total, or find a transaction. Ask for clarification only when the requested change is ambiguous or destructive.
 
 ### After the transaction
 
