@@ -34,8 +34,8 @@ Preserve source receipt IDs and raw evidence. Reconcile digital receipts against
 
 - Telethon user-account client is the owner-authenticated client.
 - A separate Telegram Bot API bot handles automated prompts and clarification workflows.
-- Verify sender identity and authorization for every command, reply, and answer.- Verify sender identity and authorization for every command, reply, and answer using Telegram numeric user IDs, not display names or usernames alone.
-- The girlfriend must initiate the Bot API conversation before the bot can reliably send her private prompts; document onboarding and recovery if she blocks/restarts the bot.
+- Verify sender identity and authorization for every command, reply, and answer using Telegram numeric user IDs, not display names or usernames alone.
+- Both household members interact with the bot in the shared group. Do not require separate private bot conversations for the normal workflow.
 - The Telethon client operates only under the owner's authorized account and within Telegram's applicable API rules. Keep its broader account authority isolated from the Bot API bot.
 - Attribute every user action to the authenticated household member; never infer the actor from message text.
 - Use message/reply relationships to associate receipt photos and explanations with operations.
