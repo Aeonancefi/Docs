@@ -57,7 +57,7 @@ Acceptance:
 - A simulated delivery failure is retried without losing the event.
 - Pending-to-posted updates are represented correctly when the provider exposes them.
 - The service can restart with queued events intact.
-- The owner can identify the transaction and reply to its notification.
+- Either household member can identify the transaction and reply to its notification.
 
 Out of scope: financial categorization, OCR, local ledger, Django, Silpo, and LLM.
 
