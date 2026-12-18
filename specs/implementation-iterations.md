@@ -76,12 +76,13 @@ Tasks:
 8. Verify deletion-event visibility in the actual group using the owner Telethon client. Implement delete-to-retract only if reliable; Bot API alone does not expose a general group-message deletion update. Otherwise document edit-to-withdraw as the supported path.
 
 Acceptance:
-- Authorized text reply is stored and linked to the correct transaction.
-- Editing that reply causes the bot to reconsider the decision using the latest content, without duplicate financial effects.
-- Deletion-based retraction is implemented only if group deletion events are proven observable; otherwise the supported withdrawal path is editing the reply.
-- Unauthorized sender is rejected without exposing financial information.
-- A duplicate update does not create duplicate work.
-- Free-text explanation is preserved exactly as user evidence.
+- Either authorized household member can reply to the bot's transaction notification in the shared group.
+- The reply is stored against the notification's chat/message identifiers and later linked to the canonical operation, including when the PC was offline.
+- Editing the original reply replaces its prior content and triggers idempotent reprocessing; no duplicate operation or financial effect is created.
+- Editing the reply to explicitly withdraw its content is supported. Deletion-based retraction is optional and implemented only after reliable group deletion events are proven observable through Telethon.
+- Unauthorized senders are rejected without exposing financial information.
+- Duplicate or delayed updates do not create duplicate work or roll back a newer revision.
+- Free-text explanations are preserved as user evidence.
 - Ambiguous text remains pending and receives a concise follow-up question.
 - The PC may be offline without losing the reply.
 
