@@ -25,8 +25,8 @@ It is not a DeFi portfolio tracker, investment platform, payment application, or
 
 Telegram is the primary everyday interface for both household members.
 
-- Use Telethon for a user-account client authenticated as the owner's Telegram account. Its permitted interactions are subject to Telegram API rules and account security.
-- Use a separate Telegram Bot API bot for automated prompts, clarification questions, reminders, and status notifications.
+- Use one Bot API bot in the shared household group for transaction notifications, replies, receipts, clarifications, and status updates for both members.
+- Use Telethon under the owner's account only for specific owner-authorized capabilities that the Bot API cannot provide. Keep it supplementary; neither member needs a separate bot or interface.
 - A transaction message should accept a receipt photo, product list, or explanation as a reply. Associate the reply with the bot notification using chat ID and message ID; link it to the canonical operation when the PC has processed the corresponding source event.
 - Editing a user reply must update the stored input and trigger reprocessing of the affected transaction decision. Re-evaluate the edited content against current evidence and rules; replace conclusions derived from the prior version rather than stacking a second answer. Preserve message edit/version history for audit and safe retries. This edits the answer, not the bank transaction itself.
 - Deleting a user reply may retract its contribution only if deletion events are reliably observable through the selected Telegram client. Do not promise this through Bot API alone; verify whether the owner Telethon client can observe deletions in the actual group. If unavailable, users can edit the reply to explicitly withdraw or correct it.
@@ -34,9 +34,7 @@ Telegram is the primary everyday interface for both household members.
 - Make recent operations easy to find and correct. Ask for confirmation only before destructive financial changes.
 - Both household members should be able to add cash income/expenses, correct recent operations, assign categories, explain ambiguous purchases, and attach receipts with minimal typing.
 
-The user-account client and Bot API bot have separate identities, permissions, and credentials.
-
-The owner uses the Telethon client under the owner's own Telegram account; the girlfriend's convenient interface is the separate Bot API bot. Both remain Telegram interfaces, but they are not interchangeable: the bot can message a user only after that user has initiated the bot or otherwise made messaging possible under Telegram's rules. Verify Telegram platform rules and account restrictions before deployment. Never use the owner session to access chats or data outside the owner's explicit scope. Attribute every action to the actual household member and verify Telegram numeric user IDs against an allowlist.
+The Bot API bot and owner Telethon client have separate identities, permissions, and credentials. Both household members use the shared group and reply to the bot's transaction messages. Attribute every action to its actual sender using verified Telegram numeric user IDs; never rely on display names or usernames. Keep the owner session within the owner's explicitly authorized scope.
 
 ### Django
 
