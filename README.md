@@ -8,7 +8,7 @@ This repository is the project's documentation and architectural source of truth
 
 ## Product at a glance
 
-- **Telegram-first:** a separate Bot API bot for notifications, user replies, photos, and clarifications; a Telethon owner-account client only for authorized workflows Bot API cannot provide.
+- **Telegram-first:** one shared household group with both members and the bot; reply to a bot transaction message to attach receipts, describe purchases, or correct data. Telethon is reserved for owner-authorized workflows the Bot API cannot provide.
 - **Full manual control:** Django for creating, editing, correcting, reviewing, and reporting operations; conversational Telegram workflows for quick household entries.
 - **One canonical ledger:** bank events, cash entries, receipts, categories, refunds, and learned rules share the same domain model.
 - **Low-effort automation:** deterministic categorization first; local OCR and LLM assistance only where useful.
@@ -23,6 +23,8 @@ This repository is the project's documentation and architectural source of truth
 The normal path should require almost no bookkeeping: a transaction arrives, the bot gathers available evidence, and the system classifies it. You only step in when something is genuinely ambiguous or inconsistent.
 
 ### Everyday purchase: interaction graph
+
+The everyday interface is one shared Telegram group containing the two household members and the bot. The bot posts each transaction as a normal message; either member simply replies to or quotes that message. The reply itself identifies the transaction, so routine work does not depend on per-transaction inline keyboards or memorized commands.
 
 ```mermaid
 flowchart TD
@@ -63,11 +65,11 @@ You pay 684.20 UAH at Silpo.
 
 Bot:
   Monobank purchase — Silpo — 684.20 UAH
-  Reply with a receipt photo or product list.
-  [No receipt] [Add details] [Mark as transfer]
+  Reply to this message with a receipt photo,
+  a product list, or a short explanation.
 
 You:
-  [sends receipt photo as a reply]
+  [replies to the transaction message with a receipt photo]
 
 Bot:
   Receipt found and matched to this purchase.
@@ -76,10 +78,11 @@ Bot:
   2 items need your input:
     • "Face cr cream" — 129.00 UAH
     • "Coffee Arabica" — 95.00 UAH
-  [Review 2 items] [Accept recognized items]
+  Reply with the corrections, for example:
+  "Face cream is skincare; coffee is groceries."
 
 You:
-  Face cream is skincare.
+  [replies] Face cream is skincare.
   Coffee is groceries.
 
 Bot:
@@ -95,8 +98,8 @@ The bot should keep each question attached to its transaction and each answer at
 
 - Reply with a correction in plain language: "That was skincare, not groceries."
 - Correct a product name or OCR misspelling: "It's 'Face cream', not 'Face cr cream'."
-- Change an earlier answer using a contextual **Change answer** action.
-- Undo an answer or remove it using **Undo** / **Remove answer**; the bot then reopens only the affected decision.
+- Reply to the same transaction again to correct an earlier answer.
+- Ask the bot to undo or remove a previous answer; it reopens only the affected decision.
 - Replace a receipt, attach another receipt, or detach a wrongly matched one.
 - Correct the amount, category, merchant, item, quantity, or account, with an audit trail.
 - Ask the bot to show the current interpretation before confirming it.
@@ -120,6 +123,20 @@ The bot should update the existing operation, not create a second expense for ev
 | Pending card authorization later becomes posted | Update/reconcile the same economic operation; do not count it twice. |
 | Laptop offline | Queue events, answers, and receipt evidence securely; show pending status and process them after sync. |
 | Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
+
+### Shared reference chats and asking the bot
+
+Keep the canonical definitions visible in Telegram rather than burying them in configuration files. Alongside the household transaction group, use dedicated reference chats (or topics, if preferred) for lists such as:
+
+- Categories and subcategories.
+- Merchant and product aliases.
+- Known recipients and household members.
+- Reusable classification rules and their scope.
+- Accounts and payment sources.
+
+The bot should be able to show these lists, add or rename an entry, archive an obsolete one, and explain where a rule is used. These chats are an accessible management surface, not separate databases: every change updates the same canonical definitions used by transaction processing and Django, with validation and audit history. The owner can still perform complete management in Django.
+
+You can also ask the bot for useful information without referring to a transaction: show this month's spending, compare categories, find uncategorized operations, list pending questions, explain a total, or find a transaction. Requests that change financial data or shared definitions must identify the intended change and be confirmed when ambiguous.
 
 ### After the transaction
 
