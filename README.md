@@ -93,7 +93,7 @@ Build a Django website for monthly and annual household statistics, with clear v
 
 Reports distinguish gross purchases, refunds, and net spending. Category and item drill-downs explain how totals were calculated. The site does not host local inference.
 
-**Web hosting constraint:** investigate the free Django hosting service with the approximately **500 MB limit** you identified. Verify what that quota measures, plus runtime, database persistence, sleep behavior, and request limits. This hosting option is for the web interface only; it does not change the requirement that the authoritative transaction and category database lives on your PC.
+**Web hosting constraint:** investigate the free Django hosting service with the approximately **500 MB limit** you identified. Verify what that quota measures, plus runtime, database persistence, sleep behavior, and request limits. The hosted environment may run the Django web interface and a lightweight Telegram Bot API webhook/clarification service; it must not become the authoritative transaction database or run OCR/LLM inference. The authoritative transaction and category database remains on your PC.
 
 ## Manual operation management and categories
 
@@ -131,6 +131,10 @@ Manual bookkeeping is a core feature, not an administrative afterthought. Import
 - Persist raw events and pending work durably before acknowledging delivery.
 - Expose authenticated APIs for laptop workers and Telegram components.
 - Deliver bot prompts and reminders.
+- Optionally host a lightweight Telegram Bot API bot/webhook alongside Django. Its scope is receiving Telegram updates, presenting clarification questions, accepting answers, and relaying those answers to the PC-hosted finance service.
+- Keep the hosted bot responsive while the PC is offline by persisting pending clarification requests and user answers in a small durable cloud-side queue/state store. Synchronize them with the PC when it reconnects; use stable IDs, idempotency, expiry/retry policy, and explicit delivery/acknowledgement states so answers are not lost or applied twice.
+- Treat the cloud-side queue as transport/workflow state only, not a second authoritative ledger or category database. Do not create conflicting category definitions in the cloud; the PC remains canonical and validates/applies answers when synchronized.
+- Keep the hosted bot stateless where practical and lightweight enough for the free hosting limits. If the host sleeps or cannot guarantee webhook delivery/background execution, use Telegram webhook retries plus a reliable external/persisted queue or move this small service to a suitable always-on host.
 - Remain small enough for low-cost/free hosting where practical.
 
 Do not run OCR or LLM inference in the cloud collector. Do not depend on a sleeping web host as the only durable event receiver without verifying wake-up behavior, request timeouts, and webhook retry guarantees.
