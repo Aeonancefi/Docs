@@ -39,6 +39,8 @@ Preserve source receipt IDs and raw evidence. Reconcile digital receipts against
 - The Telethon client operates only under the owner's authorized account and within Telegram's applicable API rules. Keep its broader account authority isolated from the Bot API bot.
 - Attribute every user action to the authenticated household member; never infer the actor from message text.
 - Use message/reply relationships to associate receipt photos and explanations with operations.
+- Handle Bot API `edited_message` updates: identify the original message by chat ID and message ID, persist the new version, and reprocess the affected transaction idempotently. A newer edit supersedes the prior content; delayed or duplicate updates must not roll the answer back.
+- The Bot API documents edited-message updates but does not provide a general group-message deletion update. Do not assume deletion notifications are available to the bot. Verify whether the owner Telethon session can reliably observe deletion events in the actual group before promising delete-to-retract behavior; otherwise, edit the reply to withdraw its content.
 - Duplicate updates and repeated replies must be idempotent.
 - Keep Telegram session files and bot tokens separate and protected.
 
