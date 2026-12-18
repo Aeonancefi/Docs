@@ -2,7 +2,7 @@
 
 ## Goal and delivery strategy
 
-Deliver a useful working system in small end-to-end increments. The first visible result is a Telegram bot notification when a new transaction appears on the owner's Monobank card. Then add user replies, receipt photos, OCR/receipt decoding, categories and local categorization, and a simple local database with convenient manual access.
+Deliver a useful working system in small end-to-end increments. The first visible result is a Telegram bot notification in the shared household group when a new transaction appears on the owner's Monobank card. Then add user replies, receipt photos, OCR/receipt decoding, categories and local categorization, and a simple local database with convenient manual access.
 
 Do not begin by implementing every target repository or the full accounting platform. Each iteration must produce a demonstrable outcome, have automated tests, and preserve a migration path to the final architecture.
 
@@ -25,20 +25,20 @@ Do not begin by implementing every target repository or the full accounting plat
 Tasks:
 1. Verify current Monobank API/webhook capabilities, event payloads, authentication/signature mechanism, delivery retries, supported account/card scope, pending/posted semantics, and any polling/statement fallback.
 2. Confirm how to register and validate the webhook for the owner's intended card/account without exposing credentials.
-3. Create the Telegram Bot API bot, configure owner numeric Telegram ID allowlist, and prove outbound delivery to the owner. Record bot onboarding/start requirements.
+3. Create the Telegram Bot API bot, configure the numeric Telegram ID allowlist for both household members, and prove outbound delivery to the shared group. Record the group permissions and bot privacy-mode requirements.
 4. Verify the intended cloud host's quota semantics, persistence, sleep behavior, public webhook support, background execution, and logs. Do not assume a free host can receive events reliably while asleep.
 5. Define minimal event fields, notification template, idempotency key, and secret storage.
 6. Create de-identified or synthetic provider fixtures; never commit real account data or tokens.
 
 Acceptance:
 - A real test event can be received through the intended supported Monobank mechanism, or the exact blocker and supported alternative are documented.
-- The bot can send a private test message to the authorized owner.
+- The bot can post a test message to the shared household group.
 - Hosting can durably retain an event before acknowledging it, or a reliable external delivery/retry arrangement is selected.
 - No secret or real financial payload is committed.
 
 ## Iteration 1 — Monobank transaction notifications in Telegram
 
-**Outcome:** the owner receives a Telegram notification for each supported new card transaction.
+**Outcome:** both household members can see a Telegram notification in their shared group for each supported new card transaction.
 
 Scope:
 - Implement a small cloud intake service in `integrations` (or a clearly isolated module until it merits its own repository).
