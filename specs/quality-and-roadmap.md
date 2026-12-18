@@ -24,7 +24,11 @@ Required engineering properties:
 - Full, partial, delayed, and ambiguous refunds.
 - Discounts, taxes, tips, split purchases, and multiple receipts.
 - Manual edits, voids, duplicate merges, and audit history.
-- Currency precision, rounding, and timezone boundaries.
+- Currency precision, rounding, and timezone boundaries.- Currency precision, rounding, and timezone boundaries.
+- Multi-currency conversion and reporting-rate reproducibility.
+- Pending authorization → posted transaction reconciliation, declines, reversals, and chargebacks.
+- Bank-to-cash withdrawals, cash deposits, opening balances, cash-count reconciliation, and account balance discrepancies.
+- Shared/member attribution, split allocations, and allocation-total reconciliation.
 
 ### Workflow and synchronization
 - PC offline for extended periods.
@@ -32,7 +36,10 @@ Required engineering properties:
 - Worker interruption during processing.
 - Repeated clarification answers.
 - Expired, stale, unauthorized, or conflicting answers.
-- Cloud queue acknowledgement and reconnect synchronization.
+- Cloud queue acknowledgement and reconnect synchronization.- Cloud queue acknowledgement and reconnect synchronization.
+- Hosted Django stale read projections and queued commands while the PC is offline.
+- Conflicting edits, optimistic concurrency, rejected commands, and user-visible outcomes.
+- Temporary evidence staging, transfer verification, expiry, and cleanup.
 - Failed jobs, retry exhaustion, and recovery.
 
 ### OCR and categorization
@@ -44,16 +51,18 @@ Required engineering properties:
 - Deterministic rule tests that do not require an LLM.
 
 ### Operations and recovery
-- Backup creation, integrity verification, retention, and restore.
+- Backup creation, integrity verification, retention, and restore.- Backup creation, integrity verification, retention, and restore.
+- Full recovery of both database and referenced receipt/evidence files.
+- Encryption-key loss/rotation and recovery from an independently stored key copy.
 - Migration testing against a backup copy.
 - Credential revocation and replacement.
 - Health checks, queue-age monitoring, and failure notifications.
 
 ## Initial delivery order
 
-1. **Domain foundation:** define canonical ledger, household members, accounts, categories, operation lifecycle, audit model, and shared contracts.
+1. **Domain foundation:** define canonical ledger, household members, accounts, categories, operation lifecycle, audit model, and shared contracts.1. **Domain foundation:** define canonical ledger, household members and permissions, bank/card/cash accounts, opening balances, categories, operation lifecycle, item allocations, audit model, and shared contracts.
 2. **Local persistence:** implement SQLite behind finance-core services, idempotency, controlled writes, migrations, and tested encrypted backups.
-3. **Synchronization:** define authenticated cloud-to-PC protocol, durable event intake, clarification queue, acknowledgements, retries, and offline recovery.
+3. **Synchronization:** define authenticated cloud-to-PC protocol, durable event intake, clarification queue, acknowledgements, retries, and offline recovery.3. **Synchronization:** define authenticated cloud-to-PC protocol, durable event intake, clarification and manual-command queues, stale read projections, evidence staging, acknowledgements, retries, and offline recovery.
 4. **Telegram workflows:** add Telethon owner client, Bot API clarification bot, cash operations, receipt replies, and authorized user flows.
 5. **Monobank:** implement event collection, normalization, durable persistence, and reconciliation.
 6. **Receipt processing:** add image preprocessing, Ukrainian OCR, parsing, arithmetic validation, and matching.
@@ -71,6 +80,10 @@ This order is a dependency-oriented starting plan, not a requirement to create e
 - Verify the free host's approximately 500 MB quota semantics, persistent storage, sleep behavior, request limits, webhook reliability, and background execution.
 - Measure SQLite write contention and lock/retry rates before deciding whether to migrate to PostgreSQL.
 - Verify Silpo access method, authentication, terms, and item-level data completeness before committing to an adapter.
+
+## Release and operational readiness## Cross-document consistency
+
+The product spec defines user-visible behavior; the architecture spec defines deployment and trust boundaries; the ledger spec defines financial invariants; the integration spec defines source/model adapters; the security spec defines controls; and this document defines verification. When requirements overlap, keep one canonical detailed definition and link to it rather than allowing conflicting copies. Shared API/schema contracts must be versioned and compatibility-tested.
 
 ## Release and operational readiness
 
