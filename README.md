@@ -98,12 +98,13 @@ The bot should keep each question attached to its transaction and each answer at
 
 - Reply with a correction in plain language: "That was skincare, not groceries."
 - Correct a product name or OCR misspelling: "It's 'Face cream', not 'Face cr cream'."
-- Reply to the same transaction again to correct an earlier answer.
+- Send a corrected reply to the same transaction.
+- Delete your own reply to retract that answer. The bot removes its effect from the current interpretation and reopens the affected question when needed; this does not delete or undo the transaction.
 - Replace a receipt, attach another receipt, or detach a wrongly matched one.
 - Correct the amount, category, merchant, item, quantity, or account, with an audit trail.
 - Ask the bot to show the current interpretation before confirming it.
 
-The bot should update the existing operation, not create a second expense for every correction or repeated upload. A correction overrides an automated suggestion; learned rules are scoped and editable, and a one-time answer must not silently become a universal rule.
+The bot should update the existing operation, not create a second expense for every correction or repeated upload. Deleting a user's reply retracts that reply's decision only; it never reverses the underlying bank transaction. A correction overrides an automated suggestion; learned rules are scoped and editable, and a one-time answer must not silently become a universal rule. Prefer ordinary replies and Telegram's native message deletion over extra buttons or commands.
 
 ### Other common paths
 
