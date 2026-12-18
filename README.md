@@ -92,14 +92,13 @@ Bot:
 
 This is an illustrative interaction, not a promise that every receipt or Silpo integration will be recognized perfectly. If the digital receipt is unavailable, OCR and parsing are the fallback; if both sources are uncertain, the bot asks instead of inventing data.
 
-### Corrections should be conversational and reversible
+### Corrections should be conversational and auditable
 
 The bot should keep each question attached to its transaction and each answer attached to the field or item it resolves. You should be able to:
 
 - Reply with a correction in plain language: "That was skincare, not groceries."
 - Correct a product name or OCR misspelling: "It's 'Face cream', not 'Face cr cream'."
 - Reply to the same transaction again to correct an earlier answer.
-- Ask the bot to undo or remove a previous answer; it reopens only the affected decision.
 - Replace a receipt, attach another receipt, or detach a wrongly matched one.
 - Correct the amount, category, merchant, item, quantity, or account, with an audit trail.
 - Ask the bot to show the current interpretation before confirming it.
