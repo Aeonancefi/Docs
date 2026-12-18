@@ -18,6 +18,115 @@ This repository is the project's documentation and architectural source of truth
 - **Offline-tolerant:** when the PC is offline, cloud services queue events, answers, evidence references, and requested changes; any hosted read view is visibly stale and non-authoritative.
 - **Privacy by default:** protect credentials, Telegram sessions, receipts, financial records, backups, and recovery keys.
 
+## What using Aeonancefi should feel like
+
+The normal path should require almost no bookkeeping: a transaction arrives, the bot gathers available evidence, and the system classifies it. You only step in when something is genuinely ambiguous or inconsistent.
+
+### Everyday purchase: interaction graph
+
+```mermaid
+flowchart TD
+    A["You pay by Monobank card"] --> B["Monobank sends transaction event"]
+    B --> C["Cloud intake stores event safely<br/>and prevents duplicate imports"]
+    C --> D["Bot sends transaction message"]
+    C --> E["Event syncs to your laptop"]
+    E --> F["finance-core creates or updates<br/>the canonical transaction"]
+    D --> G{"Can the purchase be<br/>understood automatically?"}
+    G -->|No receipt needed| H["Known merchant / rule / context<br/>classifies it"]
+    G -->|Receipt or details available| I["You reply to the transaction<br/>with a photo or product list"]
+    I --> J["System tries to retrieve a matching<br/>Silpo digital receipt when possible"]
+    J --> K{"Digital receipt found<br/>and matched?"}
+    K -->|Yes| N["Use digital receipt items"]
+    K -->|No| L["Laptop runs Ukrainian OCR<br/>and parses the photo or text"]
+    L --> M["Validate merchant, date, items,<br/>quantities, discounts and total"]
+    M --> O["Match evidence to the transaction"]
+    N --> O
+    O --> P["Apply deterministic category rules;<br/>use local LLM only for ambiguity"]
+    H --> Q["Reconcile transaction, receipt,<br/>items, allocations and total"]
+    P --> Q
+    Q --> R{"Evidence and totals<br/>consistent, confidence sufficient?"}
+    R -->|Yes| S["Save categorized operation<br/>and item allocations"]
+    R -->|No| T["Bot asks only the missing question<br/>or shows the mismatch"]
+    T --> U["You answer, choose, or correct"]
+    U --> V["Validate the answer and update<br/>the operation / item allocations"]
+    V --> Q
+    S --> W["Learn a scoped reusable rule<br/>when the answer supports one"]
+    W --> X["Operation is ready for reports"]
+```
+
+The cloud inbox can notify you and preserve replies while your laptop is offline. The laptop later processes the queued event and evidence; until then, the bot must show that processing is pending rather than pretending the local ledger has already been updated.
+
+### Example conversation
+
+```text
+You pay 684.20 UAH at Silpo.
+
+Bot:
+  Monobank purchase — Silpo — 684.20 UAH
+  Reply with a receipt photo or product list.
+  [No receipt] [Add details] [Mark as transfer]
+
+You:
+  [sends receipt photo as a reply]
+
+Bot:
+  Receipt found and matched to this purchase.
+  8 items recognized. Total: 684.20 UAH.
+  6 items categorized automatically.
+  2 items need your input:
+    • "Face cr cream" — 129.00 UAH
+    • "Coffee Arabica" — 95.00 UAH
+  [Review 2 items] [Accept recognized items]
+
+You:
+  Face cream is skincare.
+  Coffee is groceries.
+
+Bot:
+  Saved. Purchase reconciled: 684.20 / 684.20 UAH.
+  Categories and item allocations updated.
+```
+
+This is an illustrative interaction, not a promise that every receipt or Silpo integration will be recognized perfectly. If the digital receipt is unavailable, OCR and parsing are the fallback; if both sources are uncertain, the bot asks instead of inventing data.
+
+### Corrections should be conversational and reversible
+
+The bot should keep each question attached to its transaction and each answer attached to the field or item it resolves. You should be able to:
+
+- Reply with a correction in plain language: "That was skincare, not groceries."
+- Correct a product name or OCR misspelling: "It's 'Face cream', not 'Face cr cream'."
+- Change an earlier answer using a contextual **Change answer** action.
+- Undo an answer or remove it using **Undo** / **Remove answer**; the bot then reopens only the affected decision.
+- Replace a receipt, attach another receipt, or detach a wrongly matched one.
+- Correct the amount, category, merchant, item, quantity, or account, with an audit trail.
+- Ask the bot to show the current interpretation before confirming it.
+
+The bot should update the existing operation, not create a second expense for every correction or repeated upload. A correction overrides an automated suggestion; learned rules are scoped and editable, and a one-time answer must not silently become a universal rule.
+
+### Other common paths
+
+| Situation | Expected behavior |
+|---|---|
+| Familiar merchant and reliable rule | Categorize automatically; no question. |
+| Purchase with a receipt | Attach receipt to the bank transaction, extract items, and reconcile the total. |
+| Product list instead of a photo | Parse the list, match items where possible, and ask only about unresolved details. |
+| Silpo digital receipt available | Retrieve it through the configured integration and match it to the transaction; use OCR if unavailable. |
+| No receipt | Categorize from merchant, transaction description, account, and known rules; ask only if still ambiguous. |
+| Cosmetics, coffee, or an unfamiliar transfer to a friend | Ask for the missing category, purpose, or item only when existing evidence/rules cannot decide. |
+| Transfer between household members | Treat as an internal transfer; do not ask and do not count it as income or spending. |
+| Cash purchase | Add it through a short bot flow or Django; attach a receipt and categorize it like any other expense. |
+| Full refund | Match it to the original purchase and reverse its original item/category allocations. |
+| Partial refund | Match the exact item and quantity when possible; otherwise ask which item was returned. |
+| Pending card authorization later becomes posted | Update/reconcile the same economic operation; do not count it twice. |
+| Laptop offline | Queue events, answers, and receipt evidence securely; show pending status and process them after sync. |
+| Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
+
+### After the transaction
+
+Once processed, the operation becomes part of the same ledger used by Django. You can inspect and edit it there, manage categories and reusable rules, review the audit history, and explore monthly or annual charts by category, item, merchant, recipient, account, cash/card, and household member.
+
+The bot handles routine collection and clarification; Django is the full control panel. Neither interface owns a separate financial record set.
+
 ## System outline
 
 `External sources → cloud intake/queues → authenticated sync → PC worker → finance-core → authoritative local database`
