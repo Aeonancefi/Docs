@@ -2,7 +2,10 @@ name: Repository CI
 
 on:
   push:
-    branches: ["**"]
+    branches:
+      - main
+      - dev
+      - "feature/**"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
