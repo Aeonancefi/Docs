@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "adapter": "aeonancefi-docs",
+  "commit_validation": {
+    "integration_date": "2026-12-19T13:17:17Z",
+    "pre_integration_mode": "warn"
+  },
   "fast": [
     {
       "name": "target Markdown links",
