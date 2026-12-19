@@ -15,6 +15,7 @@
 - Keep real financial data, credentials, receipts, Telegram sessions, and recovery keys out of source control.
 - Pin both the submodule and reusable workflow to the exact commit behind stable Harness `1.5.0`.
 - The commit-validation integration boundary is the first commit containing the Harness gitlink: `2026-12-19T13:18:54Z`; earlier setup commits use warning-only legacy validation.
+- The selected consumer branch model is `main <- dev <- feature/*`; the merge method remains an explicit owner decision.
 
 ## Acceptance criteria
 
@@ -25,7 +26,7 @@
 - [x] Target Markdown links are checked by the consumer overlay.
 - [x] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
 - [x] A reviewable PR is opened; merging remains user-owned.
-- [ ] The selected consumer Git workflow and post-integration Harness refresh procedure are documented.
+- [x] The selected consumer Git workflow and post-integration Harness refresh procedure are documented.
 
 ## Subtasks
 
@@ -42,12 +43,12 @@
 - [x] Set integration timestamp | Record the first commit containing the Harness gitlink.
 - [x] Track integration task | Keep progress and verification state current.
 - [x] Validate and open PR | Full automatic PR validation passed; PR #3 is open.
-- [ ] Record consumer Git workflow | Document feature, dev, and main responsibilities without assuming a merge method.
-- [ ] Document Harness refresh process | Compare release notes since the current consumer pin and update through a feature PR into dev.
+- [x] Record consumer Git workflow | Document feature, dev, and main responsibilities without assuming a merge method.
+- [x] Document Harness refresh process | Compare release notes since the current consumer pin and update through a feature PR into dev.
 
 ## Verification
 
-- [Full Harness consumer CI](https://github.com/Aeonancefi/Docs/actions/runs/50492268300) — success.
+- [Full Harness consumer CI](https://github.com/Aeonancefi/Docs/actions/runs/50492268300) — success before the latest workflow/index additions; a new run is expected from the feature-branch push.
 - [PR #3](https://github.com/Aeonancefi/Docs/pull/3) — open, not merged.
 
 ## PR allocation
