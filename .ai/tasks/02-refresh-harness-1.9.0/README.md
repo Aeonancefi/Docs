@@ -40,7 +40,7 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 - [x] Add task index entry | Link this active refresh task from the task index.
 - [x] Pin reusable workflow to 1.9.0 | Update the caller to the exact stable release commit.
 - [x] Pin submodule to 1.9.0 | Update the direct gitlink to the same exact stable release commit.
-- [ ] Document release notes | Record every intervening stable release and its consumer impact.
+- [x] Document release notes | Record every intervening stable release and its consumer impact.
 - [ ] Correct initial integration status | Record PR #3 as merged and preserve its initial 1.5.0 pin history.
 - [ ] Validate consumer refresh | Run the updated consumer CI and inspect all results.
 - [ ] Revalidate main-to-dev sync | Recheck PR #5 with the refreshed Harness version.
