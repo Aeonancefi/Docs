@@ -14,6 +14,7 @@
 - Keep the Harness dependency pinned as a Git submodule; do not copy shared Harness files.
 - Keep real financial data, credentials, receipts, Telegram sessions, and recovery keys out of source control.
 - The reusable workflow is pinned to the exact commit behind the released `1.5.0` tag because GitHub exposes an annotated tag object ID to the workflow; the submodule uses the corresponding peeled commit.
+- The exact integration boundary is the first commit recording the direct Harness gitlink; earlier setup commits are treated as legacy history.
 
 ## Acceptance criteria
 
@@ -39,6 +40,7 @@
 - [x] Check target Markdown links
 - [x] Add task navigation
 - [x] Track integration task
+- [x] Set integration timestamp
 - [ ] Validate and open PR
 
 ## PR allocation
