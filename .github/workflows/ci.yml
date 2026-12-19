@@ -19,5 +19,5 @@ concurrency:
 
 jobs:
   harness:
-    # Exact commit behind the stable Harness 1.5.0 release tag.
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@b711bfa55cccad5a06ecbbbcefa7473821191eaa
+    # Exact commit behind the stable Harness 1.9.0 release tag.
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@43565ea308847361ca5b7f959d1dfb1b4e5676ef
