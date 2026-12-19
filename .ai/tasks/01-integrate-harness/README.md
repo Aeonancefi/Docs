@@ -13,15 +13,15 @@
 - Preserve the existing README and specifications as canonical content owners.
 - Keep the Harness dependency pinned as a Git submodule; do not copy shared Harness files.
 - Keep real financial data, credentials, receipts, Telegram sessions, and recovery keys out of source control.
-- The reusable workflow must use a stable Harness release revision; the exact commit behind the release tag is acceptable.
+- The reusable workflow is pinned to the exact commit behind stable Harness `1.5.0`; the submodule uses that same peeled commit to avoid annotated-tag SHA ambiguity.
 
 ## Acceptance criteria
 
-- [ ] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
-- [ ] Root agent instructions and index establish a complete, non-duplicative reading order.
-- [ ] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
-- [ ] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
-- [ ] Target Markdown links are checked by the consumer overlay.
+- [x] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
+- [x] Root agent instructions and index establish a complete, non-duplicative reading order.
+- [x] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
+- [x] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
+- [x] Target Markdown links are checked by the consumer overlay.
 - [ ] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
 - [ ] A reviewable PR is opened; merging remains user-owned.
 
@@ -30,17 +30,17 @@
 - [x] Create integration task
 - [x] Inventory target repository structure, instructions, specifications, branches, and open PRs.
 - [x] Read Harness consumer integration procedure and mandatory shared standards/workflows.
-- [ ] Register Harness source
-- [ ] Pin Harness release
-- [ ] Add agent entry point
-- [ ] Add target reading index
-- [ ] Add task navigation
-- [ ] Wire reusable CI
-- [ ] Check target Markdown links
-- [ ] Pin workflow commit
-- [ ] Record workflow pin correction
+- [x] Register Harness source
+- [x] Pin Harness release
+- [x] Add agent entry point
+- [x] Add target reading index
+- [x] Add task navigation
+- [x] Wire reusable CI
+- [x] Check target Markdown links
+- [x] Pin workflow commit
+- [x] Record workflow pin correction
 - [ ] Set integration timestamp
-- [ ] Track integration task
+- [x] Track integration task
 - [ ] Validate and open PR
 
 ## PR allocation
