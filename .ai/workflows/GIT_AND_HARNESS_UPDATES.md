@@ -25,7 +25,7 @@ The repository currently allows merge commits, squash merges, and rebases; no br
 
 ## CI branch selection
 
-The CI caller validates pushes to `main`, `dev`, and `feature/**`, plus the configured pull-request lifecycle. These explicit patterns match the selected branch model; do not broaden them to every branch by default. The Harness reusable workflow owns duplicate-run routing when a branch already has an open PR.
+The CI caller validates pushes to `feature/**` for fast feedback and exact-head snapshots, plus the configured pull-request lifecycle for feature-to-dev and dev-to-main changes. It does not validate pushes to `main` or `dev` after a successful PR merge; the final non-draft PR validation is the merge gate. After merge, verify PR state, destination ref advancement and expected tree/content without rerunning the validation suite. The Harness reusable workflow owns duplicate-run routing when a branch already has an open PR.
 
 If the branch model changes, update this workflow and the caller's push filters together. Do not change branch protections, required checks, or merge settings without explicit authorization.
 
