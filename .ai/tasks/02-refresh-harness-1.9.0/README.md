@@ -37,7 +37,7 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 ## Subtasks
 
 - [x] Create refresh task | Define the release refresh scope and exact stable target.
-- [ ] Add task index entry | Link this active refresh task from the task index.
+- [x] Add task index entry | Link this active refresh task from the task index.
 - [ ] Pin reusable workflow to 1.9.0 | Update the caller to the exact stable release commit.
 - [ ] Pin submodule to 1.9.0 | Update the direct gitlink to the same exact stable release commit.
 - [ ] Document release notes | Record every intervening stable release and its consumer impact.
