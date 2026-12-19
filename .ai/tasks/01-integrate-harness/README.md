@@ -13,7 +13,7 @@
 - Preserve the existing README and specifications as canonical content owners.
 - Keep the Harness dependency pinned as a Git submodule; do not copy shared Harness files.
 - Keep real financial data, credentials, receipts, Telegram sessions, and recovery keys out of source control.
-- Pin both the submodule and reusable workflow to the exact commit behind stable Harness `1.5.0`.
+- Initial integration pinned both the submodule and reusable workflow to stable Harness `1.5.0`; the later refresh task owns subsequent release updates.
 - The commit-validation integration boundary is the first commit containing the Harness gitlink: `2026-12-19T13:18:54Z`; earlier setup commits use warning-only legacy validation.
 - The selected consumer branch model is `main <- dev <- feature/*`; the merge method remains an explicit owner decision.
 
@@ -34,7 +34,7 @@
 - [x] Inventory target repository | Inspect structure, instructions, specifications, branches, and open PRs.
 - [x] Read Harness integration guidance | Load the consumer procedure and all mandatory shared standards/workflows.
 - [x] Register Harness source | Add the canonical shared submodule URL.
-- [x] Pin Harness release | Add the gitlink for the stable 1.5.0 commit.
+- [x] Pin Harness release | Initial integration pinned the stable 1.5.0 commit; subsequent refreshes use separate tasks.
 - [x] Add agent entry point | Require the target index and preserve local authority.
 - [x] Add target reading index | Keep the existing specifications as canonical owners.
 - [x] Add task navigation | Link the active integration task.
@@ -42,14 +42,13 @@
 - [x] Check target Markdown links | Run fast and full documentation validation.
 - [x] Set integration timestamp | Record the first commit containing the Harness gitlink.
 - [x] Track integration task | Keep progress and verification state current.
-- [x] Validate and open PR | Full automatic PR validation passed; PR #3 is open.
+- [x] Validate and open PR | PR #3 merged successfully; the initial consumer pin was stable 1.5.0.
 - [x] Record consumer Git workflow | Document feature, dev, and main responsibilities without assuming a merge method.
 - [x] Document Harness refresh process | Compare release notes since the current consumer pin and update through a feature PR into dev.
 
 ## Verification
 
-- [Full Harness consumer CI](https://github.com/Aeonancefi/Docs/actions/runs/50492268300) — success before the latest workflow/index additions; a new run is expected from the feature-branch push.
-- [PR #3](https://github.com/Aeonancefi/Docs/pull/3) — open, not merged.
+- [PR #3](https://github.com/Aeonancefi/Docs/pull/3) — merged into `dev`; the initial Harness consumer integration was promoted to `main` and synchronized back to `dev`.
 
 ## PR allocation
 
