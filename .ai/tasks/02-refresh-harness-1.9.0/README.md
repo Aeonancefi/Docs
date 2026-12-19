@@ -27,11 +27,11 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 
 ## Acceptance criteria
 
-- [ ] The `.harness/` gitlink points to the exact stable 1.9.0 commit.
-- [ ] The reusable workflow reference points to the same exact stable 1.9.0 commit.
-- [ ] The consumer refresh guide records the applied pin and release-by-release changes.
-- [ ] The initial integration task accurately records PR #3 as merged.
-- [ ] CI validates the updated submodule, workflow pin, Markdown links, and Harness consumer checks.
+- [x] The `.harness/` gitlink points to the exact stable 1.9.0 commit.
+- [x] The reusable workflow reference points to the same exact stable 1.9.0 commit.
+- [x] The consumer refresh guide records the applied pin and release-by-release changes.
+- [x] The initial integration task accurately records PR #3 as merged.
+- [x] CI validates the updated submodule, workflow pin, Markdown links, and Harness consumer checks.
 - [ ] The existing main-to-dev synchronization PR #5 is revalidated using the refreshed Harness checker before merge.
 
 ## Subtasks
@@ -42,7 +42,7 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 - [x] Pin submodule to 1.9.0 | Update the direct gitlink to the same exact stable release commit.
 - [x] Document release notes | Record every intervening stable release and its consumer impact.
 - [x] Correct initial integration status | Record PR #3 as merged and preserve its initial 1.5.0 pin history.
-- [ ] Validate consumer refresh | Run the updated consumer CI and inspect all results.
+- [x] Validate consumer refresh | Run the updated consumer CI and inspect all results.
 - [ ] Revalidate main-to-dev sync | Recheck PR #5 with the refreshed Harness version.
 
 ## Pull-request allocation
@@ -52,4 +52,4 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 
 ## Verification
 
-Pending updated consumer CI.
+- [PR #6 consumer CI](https://github.com/Aeonancefi/Docs/actions/runs/50506245725) — passed commit validation, workflow validation, Harness baseline checks, full repetition inventory, work-context packaging, and target Markdown-link validation.
