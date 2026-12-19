@@ -35,6 +35,7 @@
 - [x] Add target reading index
 - [x] Wire reusable CI
 - [x] Pin workflow commit
+- [x] Record workflow pin correction
 - [x] Check target Markdown links
 - [x] Add task navigation
 - [x] Track integration task
