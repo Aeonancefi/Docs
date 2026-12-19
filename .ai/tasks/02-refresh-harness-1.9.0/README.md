@@ -32,7 +32,7 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 - [x] The consumer refresh guide records the applied pin and release-by-release changes.
 - [x] The initial integration task accurately records PR #3 as merged.
 - [x] CI validates the updated submodule, workflow pin, Markdown links, and Harness consumer checks.
-- [ ] The existing main-to-dev synchronization PR #5 is revalidated using the refreshed Harness checker before merge.
+- [x] The existing main-to-dev synchronization PR #5 is revalidated using the refreshed Harness checker before merge.
 
 ## Subtasks
 
@@ -43,7 +43,7 @@ No external dependencies, runtime scripts, or consumer compatibility changes are
 - [x] Document release notes | Record every intervening stable release and its consumer impact.
 - [x] Correct initial integration status | Record PR #3 as merged and preserve its initial 1.5.0 pin history.
 - [x] Validate consumer refresh | Run the updated consumer CI and inspect all results.
-- [ ] Revalidate main-to-dev sync | Recheck PR #5 with the refreshed Harness version.
+- [x] Revalidate main-to-dev sync | Recheck PR #5 with the refreshed Harness version.
 
 ## Pull-request allocation
 
