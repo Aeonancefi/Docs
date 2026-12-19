@@ -14,6 +14,7 @@
 - Keep the Harness dependency pinned as a Git submodule; do not copy shared Harness files.
 - Keep real financial data, credentials, receipts, Telegram sessions, and recovery keys out of source control.
 - The reusable workflow is pinned to the exact commit behind stable Harness `1.5.0`; the submodule uses that same peeled commit to avoid annotated-tag SHA ambiguity.
+- The commit-validation integration boundary is the first commit containing the Harness gitlink: `2026-12-19T13:17:17Z`; earlier setup commits use warning-only legacy validation.
 
 ## Acceptance criteria
 
@@ -39,7 +40,7 @@
 - [x] Check target Markdown links
 - [x] Pin workflow commit
 - [x] Record workflow pin correction
-- [ ] Set integration timestamp
+- [x] Set integration timestamp
 - [x] Track integration task
 - [ ] Validate and open PR
 
