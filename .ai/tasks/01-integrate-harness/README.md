@@ -25,6 +25,7 @@
 - [x] Target Markdown links are checked by the consumer overlay.
 - [x] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
 - [x] A reviewable PR is opened; merging remains user-owned.
+- [ ] The selected consumer Git workflow and post-integration Harness refresh procedure are documented.
 
 ## Subtasks
 
@@ -41,6 +42,8 @@
 - [x] Set integration timestamp | Record the first commit containing the Harness gitlink.
 - [x] Track integration task | Keep progress and verification state current.
 - [x] Validate and open PR | Full automatic PR validation passed; PR #3 is open.
+- [ ] Record consumer Git workflow | Document feature, dev, and main responsibilities without assuming a merge method.
+- [ ] Document Harness refresh process | Compare release notes since the current consumer pin and update through a feature PR into dev.
 
 ## Verification
 
@@ -49,4 +52,4 @@
 
 ## PR allocation
 
-One PR: Harness consumer integration for `Aeonancefi/Docs`.
+One PR: Harness consumer integration and its post-integration operating procedure for `Aeonancefi/Docs`.
