@@ -47,7 +47,7 @@ These are repository-owner settings. The agent must report their current state, 
 
 ## Harness refresh after integration
 
-**Current refresh target:** stable [Harness 1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0), exact commit `43565ea308847361ca5b7f959d1dfb1b4e5676ef`. The original integration PR #3 was merged with stable 1.5.0; this refresh updates both the `.harness/` gitlink and reusable workflow reference to 1.9.0 together.
+**Current applied Harness pin:** stable [Harness 1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0), exact commit `43565ea308847361ca5b7f959d1dfb1b4e5676ef`. The original integration PR #3 was merged with stable 1.5.0; refresh PR #6 updated both the `.harness/` gitlink and reusable workflow reference to 1.9.0, and promotion PR #7 carried that pin to `main`.
 
 ### Intervening stable releases
 
