@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "adapter": "aeonancefi-docs",
+  "commit_validation": {
+    "integration_date": "2026-12-19T13:18:54Z",
+    "pre_integration_mode": "warn"
+  },
+  "fast": [
+    {
+      "name": "target Markdown links",
+      "command": [
+        "bash",
+        ".harness/tools/harness/core/check_markdown_links.sh",
+        "--root",
+        ".",
+        "--",
+        "README.md",
+        "INDEX.md",
+        "AGENTS.md",
+        ".ai/tasks",
+        "specs"
+      ]
+    }
+  ],
+  "full": [
+    {
+      "name": "target Markdown links",
+      "command": [
+        "bash",
+        ".harness/tools/harness/core/check_markdown_links.sh",
+        "--root",
+        ".",
+        "--",
+        "README.md",
+        "INDEX.md",
+        "AGENTS.md",
+        ".ai/tasks",
+        "specs"
+      ]
+    }
+  ],
+  "pr": []
+}
