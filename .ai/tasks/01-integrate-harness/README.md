@@ -23,8 +23,8 @@
 - [x] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
 - [x] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
 - [x] Target Markdown links are checked by the consumer overlay.
-- [ ] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
-- [ ] A reviewable PR is opened; merging remains user-owned.
+- [x] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
+- [x] A reviewable PR is opened; merging remains user-owned.
 
 ## Subtasks
 
@@ -40,7 +40,12 @@
 - [x] Check target Markdown links | Run fast and full documentation validation.
 - [x] Set integration timestamp | Record the first commit containing the Harness gitlink.
 - [x] Track integration task | Keep progress and verification state current.
-- [ ] Validate and open PR | Verify the integration and create a reviewable PR.
+- [x] Validate and open PR | Full automatic PR validation passed; PR #3 is open.
+
+## Verification
+
+- [Full Harness consumer CI](https://github.com/Aeonancefi/Docs/actions/runs/50492268300) — success.
+- [PR #3](https://github.com/Aeonancefi/Docs/pull/3) — open, not merged.
 
 ## PR allocation
 
