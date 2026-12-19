@@ -29,9 +29,34 @@ The CI caller validates pushes to `main`, `dev`, and `feature/**`, plus the conf
 
 If the branch model changes, update this workflow and the caller's push filters together. Do not change branch protections, required checks, or merge settings without explicit authorization.
 
+## Repository protection and merged-branch cleanup
+
+After the owner approves this branch model and CI has produced successful runs with stable check names, configure GitHub protection for **both `main` and `dev`**. Use **Settings → Branches → Add branch protection rule** or **Settings → Rules → Rulesets** and target both long-lived branches.
+
+For each branch:
+
+- Require pull requests for routine changes; do not allow direct pushes.
+- Require the exact successful CI status checks observed on this repository's PR runs; do not guess check names.
+- Block force pushes and branch deletion.
+- Set review/approval requirements according to the repository's actual collaboration policy.
+- Preserve merge commits if they remain the selected promotion/synchronization method; do not impose linear history.
+
+Enable **Settings → General → Pull Requests → Automatically delete head branches**. This deletes merged PR source branches unless a protection rule/ruleset prevents deletion. Keep deletion blocked on `main` and `dev`: both are source branches in the promotion and synchronization PRs. Feature branches can then be cleaned up automatically without deleting either long-lived branch.
+
+These are repository-owner settings. The agent must report their current state, recommend the configuration, and ask for explicit authorization before changing administrative settings. Verify the applied rules and toggle afterward; never claim they are enabled without checking.
+
 ## Harness refresh after integration
 
-**Current proposed Harness pin:** stable `1.5.0`, recorded by the pending integration PR #3. After that PR is merged, treat `1.5.0` as the consumer's last applied release.
+**Current refresh target:** stable [Harness 1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0), exact commit `43565ea308847361ca5b7f959d1dfb1b4e5676ef`. The original integration PR #3 was merged with stable 1.5.0; this refresh updates both the `.harness/` gitlink and reusable workflow reference to 1.9.0 together.
+
+### Intervening stable releases
+
+- **[1.6.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.6.0)** — fixes `check_pr_commits.sh` for merge-only PR ranges. A non-empty range containing only merge commits now passes; a genuinely empty range remains invalid.
+- **[1.7.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.7.0)** — adds consumer integration guidance for selecting or preserving an existing Git/agentic workflow and refreshing Harness after integration.
+- **[1.8.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.8.0)** — fixes `publish_version.sh` source eligibility to use full dev ancestry instead of first-parent ancestry, while keeping first-parent version counters. It still rejects main-only sources not integrated into dev.
+- **[1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0)** — documents branch protection for long-lived `main` and `dev` and automatic deletion of merged feature branches, while preserving the two long-lived branches.
+
+No external dependencies, runtime scripts, or consumer compatibility changes are introduced by these releases. The 1.8.0 publisher changes are Harness-maintenance tooling; consumer repositories do not need to invoke the publisher.
 
 For every later refresh:
 
