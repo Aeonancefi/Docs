@@ -17,11 +17,11 @@
 
 ## Acceptance criteria
 
-- [ ] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
-- [ ] Root agent instructions and index establish a complete, non-duplicative reading order.
-- [ ] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
-- [ ] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
-- [ ] Target Markdown links are checked by the consumer overlay.
+- [x] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
+- [x] Root agent instructions and index establish a complete, non-duplicative reading order.
+- [x] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
+- [x] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
+- [x] Target Markdown links are checked by the consumer overlay.
 - [ ] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
 - [ ] A reviewable PR is opened; merging remains user-owned.
 
@@ -30,15 +30,15 @@
 - [x] Create integration task | Establish the canonical task owner before integration changes.
 - [x] Inventory target repository | Inspect structure, instructions, specifications, branches, and open PRs.
 - [x] Read Harness integration guidance | Load the consumer procedure and all mandatory shared standards/workflows.
-- [ ] Register Harness source | Add the canonical shared submodule URL.
-- [ ] Pin Harness release | Add the gitlink for the stable 1.5.0 commit.
-- [ ] Add agent entry point | Require the target index and preserve local authority.
-- [ ] Add target reading index | Keep the existing specifications as canonical owners.
-- [ ] Add task navigation | Link the active integration task.
-- [ ] Wire reusable CI | Call the pinned Harness consumer workflow.
-- [ ] Check target Markdown links | Run fast and full documentation validation.
+- [x] Register Harness source | Add the canonical shared submodule URL.
+- [x] Pin Harness release | Add the gitlink for the stable 1.5.0 commit.
+- [x] Add agent entry point | Require the target index and preserve local authority.
+- [x] Add target reading index | Keep the existing specifications as canonical owners.
+- [x] Add task navigation | Link the active integration task.
+- [x] Wire reusable CI | Call the pinned Harness consumer workflow.
+- [x] Check target Markdown links | Run fast and full documentation validation.
 - [ ] Set integration timestamp | Record the first commit containing the Harness gitlink.
-- [ ] Track integration task | Keep progress and verification state current.
+- [x] Track integration task | Keep progress and verification state current.
 - [ ] Validate and open PR | Verify the integration and create a reviewable PR.
 
 ## PR allocation
