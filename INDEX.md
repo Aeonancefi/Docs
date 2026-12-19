@@ -13,8 +13,9 @@ This repository is the canonical product, architecture, and implementation-plan 
    - Every workflow listed by `.harness/.ai/workflows/README.md`
 2. Read [the Aeonancefi overview](README.md).
 3. Read every specification below in order before making repository-wide architecture, product-scope, or roadmap changes. For a narrowly scoped task, read its owning specification and all cross-cutting specifications it affects.
-4. Read [the task index](.ai/tasks/README.md) and the active task record before continuing existing work.
-5. For Harness installation, update, or CI changes, follow the [canonical Harness consumer integration procedure](.harness/tools/harness/integration/README.md).
+4. Read [local workflows](.ai/workflows/README.md) and every workflow listed there.
+5. Read [the task index](.ai/tasks/README.md) and the active task record before continuing existing work.
+6. For Harness installation, update, or CI changes, follow the [canonical Harness consumer integration procedure](.harness/tools/harness/integration/README.md).
 
 ## Canonical specifications
 
@@ -34,6 +35,7 @@ This repository is the canonical product, architecture, and implementation-plan 
 
 - `README.md` is the product overview and navigation surface.
 - `specs/` owns durable product, architecture, security, quality, and roadmap decisions.
+- `.ai/workflows/` owns recurring consumer-specific repository procedures.
 - `.ai/tasks/` owns active work scope, progress, and verification pointers.
 - `.harness/` owns shared agent standards, workflows, and portable tooling.
 - `.github/workflows/` owns the target CI caller; the reusable CI implementation remains in Harness.
