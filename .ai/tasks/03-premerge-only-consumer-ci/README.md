@@ -25,9 +25,11 @@
 
 ## Subtasks
 
-- [ ] Create task record | Define the consumer pre-merge CI lifecycle.
-- [ ] Restrict push triggers | Keep fast push validation on feature branches only.
-- [ ] Update workflow guidance | Record pre-merge validation and metadata-only post-merge verification.
+- [x] Create task record | Define the consumer pre-merge CI lifecycle.
+- [x] Add task index entry | Link the active task from the canonical task index.
+- [x] Restrict push triggers | Keep fast push validation on feature branches only.
+- [x] Update workflow guidance | Record pre-merge validation and metadata-only post-merge verification.
+- [x] Document CI lifecycle | Record the pre-merge gate and post-merge metadata-only checks.
 - [ ] Validate the PR lifecycle | Confirm feature push and non-draft PR checks pass.
 - [ ] Review exact PR head | Confirm no post-merge validation requirement remains.
 
