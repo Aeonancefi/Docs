@@ -16,11 +16,11 @@
 
 ## Acceptance criteria
 
-- [ ] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
-- [ ] Root agent instructions and index establish a complete, non-duplicative reading order.
-- [ ] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
-- [ ] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
-- [ ] Target Markdown links are checked by the consumer overlay.
+- [x] Harness is recorded as a direct `.harness/` Git submodule pinned to a released version.
+- [x] Root agent instructions and index establish a complete, non-duplicative reading order.
+- [x] The existing Aeonancefi specifications remain authoritative and are not paraphrased into new policy files.
+- [x] A small CI caller uses the Harness reusable workflow; the consumer does not copy its implementation.
+- [x] Target Markdown links are checked by the consumer overlay.
 - [ ] Submodule metadata, workflow references, JSON configuration, Markdown links, and CI results are verified.
 - [ ] A reviewable PR is opened; merging remains user-owned.
 
@@ -28,13 +28,14 @@
 
 - [x] Inventory target repository structure, instructions, specifications, branches, and open PRs.
 - [x] Read Harness consumer integration procedure and mandatory shared standards/workflows.
-- [ ] Register Harness source
-- [ ] Pin Harness release
-- [ ] Add agent entry point
-- [ ] Add target reading index
-- [ ] Wire reusable CI
-- [ ] Check target Markdown links
-- [ ] Add task navigation
+- [x] Register Harness source
+- [x] Pin Harness release
+- [x] Add agent entry point
+- [x] Add target reading index
+- [x] Wire reusable CI
+- [x] Check target Markdown links
+- [x] Add task navigation
+- [x] Track integration task
 - [ ] Validate and open PR
 
 ## PR allocation
