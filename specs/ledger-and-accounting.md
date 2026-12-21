@@ -145,7 +145,8 @@ Reports must distinguish:
 - Cash versus card/account activity.
 - Account balances and account-to-account transfers.
 - Pending authorizations versus posted/settled operations where available.
-- Original currency amounts and converted household totals with the applied rate metadata.\n- Category budget limits, net spend, remaining amount, sliding-average comparison, and separately reported unclassified spend.
+- Original currency amounts and converted household totals with the applied rate metadata.
+- Category budget limits, net spend, remaining amount, sliding-average comparison, and separately reported unclassified spend.
 - Shared versus member-attributed operations where configured.
 
 Provide monthly and annual totals, trends, category and item drill-downs, merchant/recipient breakdowns, and household/per-member views where useful. Every aggregate should be traceable to the underlying ledger entries and allocations.
