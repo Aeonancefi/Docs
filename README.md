@@ -46,7 +46,7 @@ flowchart TD
     L -->|Yes| M["Process supplied photo or text"]
     L -->|No| O["Use transaction details and known rules"]
     M --> N
-    N --> P["Apply deterministic rules; use local LLM only for ambiguity"]
+    N --> P["PC validates and locally AI-checks every cloud-generated category"]
     O --> P
     P --> Q{"Material ambiguity or mismatch?"}
     Q -->|No| R["Save the operation and available allocations"]
@@ -158,7 +158,7 @@ The bot handles routine collection and clarification; Django is the full control
 
 `Django UI/API → authenticated application boundary → finance-core`
 
-The PC remains authoritative. The remote database is a synchronized cache of the PC database, not just an event queue: it can serve cached views and apply deterministic metadata-based categorization using PC-confirmed mappings. Every remote-generated category assignment is provisional and flagged for local review. The PC rechecks it against canonical rules and evidence, using local AI only when needed and permitted; deferred reviews remain visibly pending. PC corrections and verified decisions flow back to update the remote cache. Connectivity and AI readiness are separate: the PC may synchronize while inference is paused. OCR and LLM inference run locally, not on the free web host. PC synchronization remains available while AI is paused by resource policy; manual full/partial categorization stays available without inference. Receipt files may be staged in encrypted temporary cloud storage while the PC is offline, then transferred to the PC and removed according to retention rules.
+The PC remains authoritative. The remote database is a synchronized cache of the PC database, not just an event queue: it can serve cached views and apply deterministic metadata-based categorization using PC-confirmed mappings. Every remote-generated category assignment is provisional and sets `local_ai_review_required=true`, even when remote deterministic metadata rules are certain. The PC validates it and locally AI-checks it before verification; resource deferral leaves it visibly pending. PC corrections and verified decisions flow back to update the remote cache. Connectivity and AI readiness are separate: the PC may synchronize while inference is paused. OCR and LLM inference run locally, not on the free web host. PC synchronization remains available while AI is paused by resource policy; manual full/partial categorization stays available without inference. Receipt files may be staged in encrypted temporary cloud storage while the PC is offline, then transferred to the PC and removed according to retention rules.
 
 ## Specifications
 
