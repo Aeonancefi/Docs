@@ -90,7 +90,7 @@ The cloud service can accept bank events and deliver Telegram notifications with
 
 Unknown or ambiguous transactions remain unclassified until evidence or a user answer resolves them. Receipt items can be categorized later by deterministic item/merchant mappings or the local LLM. When the category is resolved, the budget view is recomputed from the ledger; no separate decrement/increment bookkeeping is needed.
 
-The cloud must not invent or finalize category assignments independently of the PC authority. A hosted bot summary may use a last-synchronized budget projection and must show its freshness. While the PC is offline, new bank events can be shown as pending/unclassified, but category remaining amounts must not be presented as fully up to date. This avoids a second competing category engine in the cloud.
+An always-on LLM is not required for budget tracking. A small always-available worker can apply deterministic rules and recompute totals without loading a model; invoke the local model only when a transaction or receipt is genuinely ambiguous. A spare Android phone may be benchmarked later as an optional worker host, but do not make reliability depend on it until sustained background execution, memory, thermal behavior, charging safety, connectivity recovery, and restart supervision have been tested. The cloud must not invent or finalize category assignments independently of the PC authority. A hosted bot summary may use a last-synchronized budget projection and must show its freshness. While the PC is offline, new bank events can be shown as pending/unclassified, but category remaining amounts must not be presented as fully up to date. This avoids a second competing category engine in the cloud.
 
 ## Scope and integrity rules
 
