@@ -167,6 +167,7 @@ Tasks:
 7. Validate model output against a strict schema and domain rules. Model output is a suggestion; it cannot create categories, change amount/currency/account, execute tools, or finalize a record.
 8. Ask the user only when deterministic rules and model confidence are insufficient or conflicting.
 9. Turn a correction into a reusable rule only when its scope is clear; keep the rule editable and auditable.
+10. Ensure a confirmed category assignment immediately changes the derived category-spend aggregate; leave ambiguous operations visibly unclassified rather than guessing.
 
 Acceptance:
 - Every finalized income/expense references an existing active category or explicit system category.
@@ -175,6 +176,7 @@ Acceptance:
 - Low-confidence, conflicting, or invalid suggestions request clarification.
 - User corrections override automated suggestions.
 - Repeated representative tests meet a documented accuracy/latency/RAM baseline; otherwise keep the LLM disabled and use rules plus questions.
+- A deterministic category mapping updates the correct category aggregate without invoking the LLM.
 
 ## Iteration 6 — Complete the local-first processing loop
 
@@ -204,12 +206,19 @@ Tasks:
 - Expand local Django UI/admin for categories, mappings, transactions, accounts, evidence, audit, and reconciliation.
 - Add search/filter, manual create/edit/void, duplicate review, and category/rule management.
 - Add monthly/annual category, item, merchant, recipient, cash/card, income/expense, and net-spending reports.
+- Add currency-aware /sum UAH|USD|EUR and /summary UAH|USD|EUR Telegram requests, with original-currency breakdowns and explicit conversion provenance.
+- Add the monthly category-budget table, current-month limit editing, remaining-budget calculations, and persisted sliding-average snapshots using the previous three completed months by default.
+- Keep unclassified spend separate from categorized budget consumption; mark cloud projections stale while the PC is offline.
 - Add pie/donut charts, trends, and drill-down to underlying records.
 - Add household/member attribution and account balances.
 - If hosted access is required, implement a visibly stale read projection and queued versioned commands; show edits as pending until PC acknowledgement.
 
 Acceptance:
 - Every displayed total is reproducible from canonical ledger entries.
+- /sum UAH, /sum USD, and /sum EUR never add unlike currencies without a documented conversion.
+- Category summaries show net spend, limit, remaining amount, sliding average/window, and unclassified spend separately.
+- Both household members can view summaries and update authorized current-month limits through Telegram; Django exposes the same records.
+- Editing an operation, allocation, category, refund, or exchange-rate record recomputes affected aggregates idempotently.
 - Hosted stale data is visibly marked with its last sync time.
 - A queued edit is never displayed as committed before PC acknowledgement.
 - Conflicts and rejected edits are visible and recoverable.
