@@ -169,11 +169,11 @@ A category assignment is not fully described by `category_id` alone. Persist its
 
 - `category_id` and the target allocation/amount where applicable.
 - `decision_origin`: cloud deterministic, PC deterministic, local AI, or user.
-- `local_review_required` and `local_review_status` (pending local review, verified, corrected, or rejected).
+- `local_ai_review_required` and `local_ai_review_status` (pending local-AI review, AI-verified, corrected, or rejected).
 - Rule/model version and confidence/evidence references when applicable.
 - Record version and timestamps for conflict detection and audit.
 
-Cloud deterministic assignments based on transaction metadata or previously PC-confirmed mappings are provisional and set `local_review_required=true`. The PC rechecks them against current canonical rules and evidence; local AI is used only if deterministic checks cannot resolve the category and local resource policy allows it. A user correction validated by the PC supersedes the provisional result. The PC then synchronizes its canonical decision and any explicitly approved reusable mapping back to the cloud cache.
+Cloud deterministic assignments based on transaction metadata or previously PC-confirmed mappings are provisional and set `local_ai_review_required=true`. The PC validates them against current canonical rules and evidence, then requires local AI to double-check every such cloud-generated assignment, not only ambiguous ones. Resource policy may defer this review, leaving the flag set and the assignment provisional. A user correction validated by the PC supersedes the provisional result. The PC then synchronizes its canonical decision and any explicitly approved reusable mapping back to the cloud cache.
 
-For split purchases, verification state is per allocation, not just per operation. Reports must not count a provisional assignment as PC-verified spend. Keep provisional/pending-review, verified, corrected, and unresolved amounts separately traceable. A stale cloud rule/category version must cause abstention, not a guessed assignment.
+For split purchases, verification state is per allocation, not just per operation. Reports must not count a provisional assignment as PC-verified spend. Keep provisional/pending-local-AI-review, AI-verified, corrected, and unresolved amounts separately traceable. A stale cloud rule/category version must cause abstention, not a guessed assignment.
 
