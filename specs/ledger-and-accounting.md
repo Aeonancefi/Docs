@@ -126,6 +126,14 @@ The owner controls the canonical category taxonomy. Every finalized income/expen
 - Define whether categories apply at operation level, item-allocation level, or both. Where item-level categories are used, operation totals must reconcile to their allocations.
 - Rule precedence must be deterministic and documented (for example, explicit user correction over a specific merchant/item mapping over broad heuristics). Detect conflicting rules rather than relying on incidental query order.
 
+## Category budgets and spend aggregates
+
+Category limits and spend summaries are derived from the canonical ledger, not maintained as mutable per-transaction counters. The detailed user workflow and budget persistence model are defined in [Budgets, category limits, and household summaries](budgets-and-category-limits.md).
+
+Persist monthly budget records with a unique compound key over budget month, category, household/member scope, and currency. Store the user-configured limit separately from the persisted sliding-average snapshot and its calculation metadata. A category budget is denominated in one currency; converted spend must retain exchange-rate provenance.
+
+Calculate remaining budget as the configured limit minus net categorized expense allocations for the period. Linked refunds reduce the original category allocation. Transfers and income do not consume expense budgets. Unclassified and not-yet-synchronized operations remain visible separately and must not be silently assigned to a category.
+
 ## Reporting semantics
 
 Reports must distinguish:
@@ -137,7 +145,7 @@ Reports must distinguish:
 - Cash versus card/account activity.
 - Account balances and account-to-account transfers.
 - Pending authorizations versus posted/settled operations where available.
-- Original currency amounts and converted household totals with the applied rate metadata.
+- Original currency amounts and converted household totals with the applied rate metadata.\n- Category budget limits, net spend, remaining amount, sliding-average comparison, and separately reported unclassified spend.
 - Shared versus member-attributed operations where configured.
 
 Provide monthly and annual totals, trends, category and item drill-downs, merchant/recipient breakdowns, and household/per-member views where useful. Every aggregate should be traceable to the underlying ledger entries and allocations.
