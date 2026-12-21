@@ -122,7 +122,9 @@ The protocol between cloud services and the PC must define:
 - Expiry, retry, and dead-letter/error handling.
 - Conflict detection when a record changes while a clarification is outstanding.
 - Versioning for API payloads and schema evolution.
-- Recovery and resynchronization after long offline periods.\n- Separate worker connectivity and AI-readiness heartbeats, including stale-state detection and coarse deferral reasons.\n- Acknowledgement and replay semantics for manual whole-transaction and partial-allocation commands while AI jobs remain deferred.
+- Recovery and resynchronization after long offline periods.
+- Separate worker connectivity and AI-readiness heartbeats, including stale-state detection and coarse deferral reasons.
+- Acknowledgement and replay semantics for manual whole-transaction and partial-allocation commands while AI jobs remain deferred.
 - Pagination/cursors, tombstones, payload size limits, retention, and compatibility rules for schema/API versions.
 - Conflict outcomes and user-visible status for queued edits; no silent last-write-wins for financial records.
 
