@@ -36,6 +36,18 @@ Telegram is the primary everyday interface for both household members.
 
 The Bot API bot and owner Telethon client have separate identities, permissions, and credentials. Both household members use the shared group and reply to the bot's transaction messages. Attribute every action to its actual sender using verified Telegram numeric user IDs; never rely on display names or usernames. Keep the owner session within the owner's explicitly authorized scope.
 
+### Button-driven Telegram budget controls
+
+The bot should expose a compact inline-keyboard interface rather than making users memorize commands or type category names. Commands such as /sum UAH may remain as shortcuts, but all common budget actions must be reachable through buttons.
+
+The private bot chat is the default surface for each member's own navigation and summaries; the shared household group remains the place for transaction notifications, receipts, and transaction-specific questions. Both members use the same bot and can independently open **Overview**, **Budgets**, **Transactions to review**, and **Add cash operation**. Authorization and response visibility are determined by the sender's numeric Telegram ID and household policy.
+
+Budget flow: **Budgets → month → currency (UAH/USD/EUR) → scope (household/member) → category**. The category page shows net spend, limit, remaining, sliding average, and data freshness. **Change limit** opens a numeric keypad and a confirmation step; no free-text category entry is needed. Paginate long category lists and sort over-limit/near-limit categories first. Store personal navigation defaults separately from shared budget data.
+
+For a transaction that cannot be categorized from reliable metadata, show category buttons derived from the configured taxonomy and context, plus **Mixed purchase**, **Attach receipt**, **Not sure**, and **Skip for now**. A whole-transaction category is accepted only when the member confirms it applies to the entire purchase. Mixed purchases require item evidence or explicit split allocations; amounts must reconcile to the transaction total. Do not force Silpo or another general retailer into a single category based on merchant identity alone.
+
+Budget edits and transaction answers become durable, versioned commands in the cloud queue. The PC validates and applies them to the canonical ledger/budget store. The bot shows queued/applied/rejected states; stale buttons cannot overwrite newer records. While the PC is offline, accept changes as pending commands, but show last-sync time and never present pending changes or stale aggregates as committed/current.
+
 ### Django
 
 Django is the owner's full management and reporting interface, not a requirement for routine bookkeeping.
