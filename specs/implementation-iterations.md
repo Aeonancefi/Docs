@@ -298,3 +298,10 @@ Do not start a later iteration merely because its code is easy to prototype. The
 ## Immediate next work
 
 Start with Iteration 0. Verify Monobank event capabilities, Telegram bot delivery, and hosting persistence. Then implement only Iteration 1: one supported Monobank card event reliably becomes one Telegram notification. Keep the initial event inbox minimal and durable; defer the financial ledger, OCR, LLM, and Django until their iterations.
+
+Iteration 5 — extend acceptance criteria:
+- Cloud deterministic categorization may use only current cached metadata, canonical category IDs, and PC-confirmed mappings; every cloud-generated assignment is marked for local review.
+- PC synchronization rechecks provisional assignments with local deterministic rules and invokes local AI only when needed and permitted; deferred AI leaves review pending.
+- PC corrections and verified decisions update the cloud cache idempotently; cloud provisional outputs never become confirmed reusable rules by themselves.
+- Split purchases track local-review state per allocation, and reports distinguish provisional from PC-verified category totals.
+
