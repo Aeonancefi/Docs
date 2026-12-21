@@ -185,8 +185,12 @@ Acceptance:
 Tasks:
 - Implement authenticated PC-initiated synchronization with cursors, stable IDs, versioned contracts, acknowledgements, retries, and dead-letter handling.
 - Add local job orchestration and safe restart/replay.
+- Publish independent PC connectivity and AI-readiness states to the cloud: disconnected, online/sync-only, online/AI-ready, busy/deferred, and degraded/error.
+- Add explicit AI pause/resume and resource-aware inference scheduling. GPU load, game/foreground activity, and configurable CPU/RAM/GPU thresholds can defer inference without blocking sync, deterministic rules, or manual commands.
+- Keep deferred AI jobs queued and resume them idempotently when the worker reports AI-ready.
 - Transfer staged evidence to the PC evidence store and verify hashes before cloud cleanup.
 - Send clarification questions through the Bot API and persist answers while the PC is offline.
+- Support manual whole-transaction and partial item/amount allocations from Telegram buttons while the PC is offline or AI is deferred; preserve unallocated remainder as unclassified.
 - Apply answers only to the referenced operation/version; detect stale answers and request a new answer if needed.
 - Add operational health, queue age, retry counts, and backup freshness.
 - Keep cloud data limited to transport state and a minimal read projection if required.
@@ -194,6 +198,9 @@ Tasks:
 Acceptance:
 - PC can be offline and later resume without loss or duplicate financial effects.
 - Every queued event/command has a visible terminal or pending state.
+- The bot distinguishes PC offline, PC online with AI paused/deferred, and PC online with AI ready.
+- AI jobs are not started while resource policy blocks inference; synchronization and manual categorization remain functional.
+- A manual partial allocation can be queued and later applied without assigning its remainder or duplicating financial effects.
 - Stale/conflicting commands are rejected or sent for user resolution, never silently last-write-wins.
 - Evidence is verified before cloud staging copies are removed.
 - Restore and replay do not reapply completed effects.
