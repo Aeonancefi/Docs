@@ -166,7 +166,8 @@ The PC remains authoritative. Cloud-side queues hold transport and clarification
 | [Product and user workflows](specs/product-and-user-workflows.md) | Telegram and Django interfaces, categories, receipts, refunds, hosting constraint, user experience |
 | [System architecture and deployment](specs/architecture-and-deployment.md) | Authority boundaries, cloud/local split, SQLite, synchronization, deployment |
 | [Repository architecture and shared interfaces](specs/repository-architecture-and-interfaces.md) | Repository ownership, dependency direction, SQLAlchemy/Alembic, Pydantic contracts, APIs, deployment boundaries |
-| [Ledger and accounting](specs/ledger-and-accounting.md) | Canonical domain, money/time, matching, transfers, refunds, corrections, reporting semantics |\n| [Budgets and category limits](specs/budgets-and-category-limits.md) | Multi-currency totals, category budgets, remaining spend, sliding averages, offline projection rules |
+| [Ledger and accounting](specs/ledger-and-accounting.md) | Canonical domain, money/time, matching, transfers, refunds, corrections, reporting semantics |
+| [Budgets and category limits](specs/budgets-and-category-limits.md) | Multi-currency totals, category budgets, remaining spend, sliding averages, offline projection rules |
 | [Integrations and local processing](specs/integrations-and-local-processing.md) | Monobank, Silpo, Telegram, OCR, receipt decoding, local models, LLM boundaries |
 | [Security, data integrity, and recovery](specs/security-and-recovery.md) | Threats, credentials, network boundaries, audit, encrypted backups, recovery |
 | [Quality requirements and roadmap](specs/quality-and-roadmap.md) | Tests, quality gates, performance and deployment verification |
