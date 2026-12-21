@@ -56,6 +56,15 @@ Required engineering properties:
 - LLM schema violations, invented values, unknown categories, and prompt-injection-like receipt content.
 - Deterministic rule tests that do not require an LLM.
 
+### Worker availability and AI scheduling
+- PC heartbeat expiry and disconnected-state detection.
+- Separate sync connectivity and AI readiness; verify status transitions and stale status handling.
+- AI pause/resume and resource guard behavior under GPU load, gaming/foreground activity, CPU/RAM pressure, and model runtime failure.
+- Confirm no model is loaded or inference started while policy defers AI.
+- Confirm sync, deterministic categorization, manual whole-transaction categorization, and partial allocations continue while AI is deferred.
+- Manual partial allocations reconcile exactly and leave the remainder unclassified.
+- Deferred inference jobs resume idempotently after AI readiness returns.
+
 ### Operations and recovery
 - Backup creation, integrity verification, retention, and restore.
 - Full recovery of both database and referenced receipt/evidence files.
