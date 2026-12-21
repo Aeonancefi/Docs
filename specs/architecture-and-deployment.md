@@ -161,3 +161,18 @@ For clarification:
 For receipts:
 
 `Telegram reply or direct upload → evidence storage → OCR/parsing → candidate match → finance-core reconciliation → enrich existing purchase or create eligible cash expense`
+
+## Cloud cache and provisional categorization
+
+The cloud database is a synchronized cache of the PC-owned financial database, not merely an event inbox and not an independent authority. It may hold a queryable replica/projection of operations, accounts, categories, allocations, mappings, and relevant version metadata so the bot can answer quickly and process safe metadata-only rules while the PC is offline. The PC remains the sole authority for accepting financial state and for publishing canonical corrections.
+
+The cloud may apply deterministic categorization when transaction metadata is sufficient (for example, an exact previously confirmed merchant/description mapping). This is a provisional cache-side result: every category or item allocation produced by cloud-side automation must carry `local_review_required=true` until the PC has re-evaluated it. The bot and reports must distinguish provisional/pending-local-review assignments from PC-verified assignments; do not silently present them as fully verified.
+
+On synchronization, the PC re-checks every provisional assignment against its canonical taxonomy, rules, and available evidence. It first applies local deterministic rules; it invokes local AI only when the evidence remains ambiguous and the resource policy permits inference. The local AI result is a suggestion subject to schema/domain validation, not an unrestricted write. If AI is deferred, the assignment remains marked for local review and is visible as provisional; deterministic/manual work continues.
+
+The PC sends canonical transaction changes, user corrections, confirmed/rejected classifications, and approved reusable mapping/rule changes back to the cloud. The cloud updates its cache from these authoritative updates and may use confirmed mappings for future deterministic provisional classifications. It must not promote its own provisional result into a confirmed mapping or overwrite a newer PC version. Synchronization uses stable IDs, record versions, origin/version metadata, idempotency, and explicit acknowledgements; conflicts are retained for resolution, never settled by silent last-write-wins.
+
+A minimal classification record/state must include the assigned category/allocation, decision origin (cloud deterministic, PC deterministic, local AI, or user), rule/model version where applicable, confidence/evidence references where applicable, `local_review_required`, review state, and canonical record version. Suggested review states include `pending_local_review`, `verified`, `corrected`, and `rejected`. Store this at the allocation level when a purchase is split across categories; an operation-level flag alone cannot represent mixed verification states.
+
+Cloud deterministic processing must use the same versioned contracts and compatible canonical category IDs/rule snapshots as the PC. If its cache or rule version is stale, it must abstain and leave the amount unclassified/pending rather than guess. Cloud cache freshness, provisional classification totals, and pending local-review counts must be visible in bot status and summaries.
+
