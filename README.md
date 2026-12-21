@@ -122,7 +122,8 @@ The bot updates the existing operation rather than creating another expense. Edi
 | Full refund | Match it to the original purchase and reverse its original item/category allocations. |
 | Partial refund | Match the exact item and quantity when possible; otherwise ask which item was returned. |
 | Pending card authorization later becomes posted | Update/reconcile the same economic operation; do not count it twice. |
-| Laptop offline | Queue events, answers, manual category allocations, and receipt evidence securely; show pending status and process them after sync. |\n| PC online but GPU busy / AI paused | Continue sync, deterministic rules, and manual categorization; defer model jobs until the PC reports AI-ready. |
+| Laptop offline | Queue events, answers, manual category allocations, and receipt evidence securely; show pending status and process them after sync. |
+| PC online but GPU busy / AI paused | Continue sync, deterministic rules, and manual categorization; defer model jobs until the PC reports AI-ready. |
 | Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
 
 ### Sums, category budgets, and asking the bot
