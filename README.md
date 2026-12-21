@@ -14,7 +14,8 @@ This repository is the project's documentation and architectural source of truth
 - **Low-effort automation:** deterministic categorization first; local OCR and LLM assistance only where useful.
 - **Local-first data:** the PC hosts the authoritative transaction and category database. Lightweight cloud services collect events and preserve clarification work while the PC is offline.
 - **Traceable accounting:** receipts enrich purchases instead of duplicating them; refunds reverse original allocations; internal transfers and cash withdrawals are not counted as expenses.
-- **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.\n- **Budget-aware:** request UAH/USD/EUR totals, category spend and remaining monthly limits, and compare spending with a persisted sliding average.
+- **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.
+- **Budget-aware:** request UAH/USD/EUR totals, category spend and remaining monthly limits, and compare spending with a persisted sliding average.
 - **Offline-tolerant:** when the PC is offline, cloud services queue events, answers, evidence references, and requested changes; any hosted read view is visibly stale and non-authoritative.
 - **Privacy by default:** protect credentials, Telegram sessions, receipts, financial records, backups, and recovery keys.
 
@@ -124,7 +125,11 @@ The bot updates the existing operation rather than creating another expense. Edi
 | Laptop offline | Queue events, answers, and receipt evidence securely; show pending status and process them after sync. |
 | Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
 
-### Sums, category budgets, and asking the bot\n\nEach household member can independently request totals and category progress from the bot. Examples: `/sum UAH` for month-to-date net spending converted to UAH, `/summary UAH` for category spending, limits, remaining amounts and sliding averages, and `/budget groceries 12000 UAH` to set this month's groceries limit. The same budget data is available in Django; no separate spreadsheet or per-user budget store is maintained. Unclassified spend is shown separately until a reliable category is assigned. See [Budgets, category limits, and household summaries](specs/budgets-and-category-limits.md) for exact behavior.\n\n### Shared reference chats and asking the bot
+### Sums, category budgets, and asking the bot
+
+Each household member can independently request totals and category progress from the bot. Examples: `/sum UAH` for month-to-date net spending converted to UAH, `/summary UAH` for category spending, limits, remaining amounts and sliding averages, and `/budget groceries 12000 UAH` to set this month's groceries limit. The same budget data is available in Django; no separate spreadsheet or per-user budget store is maintained. Unclassified spend is shown separately until a reliable category is assigned. See [Budgets, category limits, and household summaries](specs/budgets-and-category-limits.md) for exact behavior.
+
+### Shared reference chats and asking the bot
 
 Keep the canonical definitions visible in Telegram rather than burying them in configuration files. Alongside the household transaction group, use dedicated reference chats (or topics, if preferred) for lists such as:
 
