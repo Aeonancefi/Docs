@@ -155,7 +155,7 @@ Acceptance:
 
 ## Iteration 5 — Canonical categories and local categorizer
 
-**Outcome:** transactions receive safe category suggestions using the owner's taxonomy, with deterministic rules first and a local LLM fallback.
+**Outcome:** transactions receive safe category suggestions using the owner's taxonomy; cloud-generated deterministic assignments are always double-checked by local AI before PC verification, while locally initiated categorization uses deterministic rules first and local LLM fallback.
 
 Tasks:
 1. Define category CRUD and lifecycle: create, rename, reorder, optional hierarchy, archive/disable, merge, and historical preservation.
@@ -300,8 +300,8 @@ Do not start a later iteration merely because its code is easy to prototype. The
 Start with Iteration 0. Verify Monobank event capabilities, Telegram bot delivery, and hosting persistence. Then implement only Iteration 1: one supported Monobank card event reliably becomes one Telegram notification. Keep the initial event inbox minimal and durable; defer the financial ledger, OCR, LLM, and Django until their iterations.
 
 Iteration 5 — extend acceptance criteria:
-- Cloud deterministic categorization may use only current cached metadata, canonical category IDs, and PC-confirmed mappings; every cloud-generated assignment is marked for local review.
-- PC synchronization rechecks provisional assignments with local deterministic rules and invokes local AI only when needed and permitted; deferred AI leaves review pending.
+- Cloud deterministic categorization may use only current cached metadata, canonical category IDs, and PC-confirmed mappings; every cloud-generated assignment sets `local_ai_review_required=true`, including exact deterministic metadata matches.
+- PC synchronization validates provisional assignments with local rules and requires local AI to double-check each one; resource deferral leaves `local_ai_review_required=true` and the assignment provisional.
 - PC corrections and verified decisions update the cloud cache idempotently; cloud provisional outputs never become confirmed reusable rules by themselves.
-- Split purchases track local-review state per allocation, and reports distinguish provisional from PC-verified category totals.
+- Split purchases track local-AI-review state per allocation, and reports distinguish provisional from PC-verified category totals.
 
