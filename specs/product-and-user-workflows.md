@@ -157,3 +157,12 @@ Questions should include enough context to identify the operation, offer concise
 - Refunds reverse original purchase allocations.
 - Both members can correct records through interfaces suited to their devices.
 - The owner can inspect and explain every reported total.
+
+### Cloud-assisted classification and PC review
+
+The cloud has a synchronized cache of the PC database and may classify transactions deterministically from reliable metadata and PC-confirmed mappings while the PC is offline. Every cloud-generated category assignment is provisional and marked for local review; it is not a final ledger decision.
+
+When synchronized, the PC re-evaluates each provisional assignment using the current canonical taxonomy and local deterministic rules, then uses local AI only if ambiguity remains and resource policy permits it. AI-deferred assignments remain pending review. Users can still correct or manually allocate the purchase; validated PC corrections are sent back to the cloud and replace the cached provisional result.
+
+The cloud may reuse only PC-confirmed mappings/rules. It cannot learn a reusable rule from its own provisional classification. Review state belongs to each item allocation when a transaction is split, so one confirmed item does not falsely verify the entire purchase. Bot summaries must distinguish provisional/pending-review amounts from verified categorized spending.
+
