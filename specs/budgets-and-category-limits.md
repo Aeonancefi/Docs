@@ -45,6 +45,28 @@ The exact command parser may accept case-insensitive currency codes and natural-
 
 Django provides the full monthly limit editor, history, category summaries, and charts. Telegram is the quick read/update interface, not a separate budget store.
 
+## Button-driven Telegram budget interface
+
+Use one Bot API bot for both household members. Each person can open the bot privately for personal, uncluttered budget controls; the shared group remains the transaction/evidence space. The same inline-keyboard actions are also available in the group when a transaction is being clarified. Every callback is authorized by the sender's numeric Telegram ID, not by possession of an old button message.
+
+The main menu is compact:
+
+- **Overview** — month-to-date household spend, selected currency, categorized/unclassified/pending totals, and last synchronization time.
+- **Budgets** — current month, household/member scope, currency, and category progress.
+- **Transactions to review** — only items requiring a decision.
+- **Add cash operation** — a short guided flow for cash expenses/income.
+- **Settings** — personal display defaults; shared taxonomy and household settings remain owner-authorized.
+
+Budget navigation is button-first: choose month → choose UAH/USD/EUR → choose household or personal scope where authorized → tap a category. The category view shows spent, limit, remaining, sliding average, and freshness. Actions are **Change limit**, **Change scope**, **Back**, and **Done**. A limit edit uses category and currency buttons, then a compact numeric keypad with clear, backspace, and confirm; typed prose is not required. Confirm the proposed value before queuing the change.
+
+The summary should use paginated category buttons rather than a long keyboard. Show over-limit and near-limit categories first, then the rest alphabetically; never imply that an unclassified amount belongs to a selected category. Each member's last-used currency, period, and scope may be stored as UI preferences, but budget records remain shared canonical data.
+
+For an ambiguous merchant transaction, present a compact set of context-appropriate category buttons plus **Mixed purchase**, **Attach receipt**, **Not sure**, and **Skip for now**. A single category selection applies to the whole transaction only when the user confirms that it represents the whole purchase. **Mixed purchase** asks for a receipt/product list or opens an allocation flow; it must not force a single category. For split allocation, select each item/category and enter or adjust its amount with the keypad; the sum must reconcile to the transaction total before finalization. **Not sure** leaves the operation unclassified.
+
+Buttons are versioned commands, not direct database mutations. The cloud stores the actor, command ID, target operation/budget, expected record version, selected values, and creation time. The PC validates permissions, category state, period, currency, expected version, and ledger invariants before applying the command. Duplicate callbacks are idempotent. A stale button is rejected with a refreshed view rather than overwriting newer data. Show **Queued**, **Applied**, **Rejected**, or **Needs review** distinctly; never show a queued edit as committed. While the PC is offline, the bot may accept and queue a budget-limit change, but must label it pending and keep the displayed remaining amount based on the last confirmed limit and last synchronized ledger projection.
+
+Use Telegram's callback data only for opaque, compact action IDs; keep command payloads server-side. Expire or invalidate old keyboards after state changes. Avoid placing sensitive financial details in callback data or public group messages. For private summaries, use the user's private bot chat; in the shared group, return only the household-approved shared view.
+
 ## Budget persistence model
 
 Persist monthly limits and the corresponding sliding-average snapshot in a dedicated category-budget table (or equivalent normalized model). A proposed logical record contains:
@@ -86,7 +108,7 @@ Where an operation has item-level allocations, category spend is calculated from
 
 ## Categorization without a cloud AI model
 
-The cloud service can accept bank events and deliver Telegram notifications without running an LLM. The PC-side finance service applies deterministic mappings first: explicit user rules, known merchant aliases/MCC hints, transaction descriptions, account context, and previously confirmed mappings. A category known from these rules can update the budget as soon as the operation is committed.
+The cloud service can accept bank events and deliver Telegram notifications without running an LLM. The PC-side finance service applies deterministic mappings first: explicit user rules, merchant aliases, MCC hints, transaction descriptions, account context, and previously confirmed mappings. A category known from these rules can update the budget as soon as the operation is committed. Merchant identity is not product identity: a general retailer such as Silpo can sell groceries, household supplies, medicine, and personal-care products in one transaction. Merchant-level rules may identify the retailer or a likely default, but must not assign the entire purchase to one category when item-level evidence is absent or mixed.
 
 Unknown or ambiguous transactions remain unclassified until evidence or a user answer resolves them. Receipt items can be categorized later by deterministic item/merchant mappings or the local LLM. When the category is resolved, the budget view is recomputed from the ledger; no separate decrement/increment bookkeeping is needed.
 
