@@ -14,7 +14,7 @@ This repository is the project's documentation and architectural source of truth
 - **Low-effort automation:** deterministic categorization first; local OCR and LLM assistance only where useful.
 - **Local-first data:** the PC hosts the authoritative transaction and category database. Lightweight cloud services collect events and preserve clarification work while the PC is offline.
 - **Traceable accounting:** receipts enrich purchases instead of duplicating them; refunds reverse original allocations; internal transfers and cash withdrawals are not counted as expenses.
-- **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.
+- **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.\n- **Budget-aware:** request UAH/USD/EUR totals, category spend and remaining monthly limits, and compare spending with a persisted sliding average.
 - **Offline-tolerant:** when the PC is offline, cloud services queue events, answers, evidence references, and requested changes; any hosted read view is visibly stale and non-authoritative.
 - **Privacy by default:** protect credentials, Telegram sessions, receipts, financial records, backups, and recovery keys.
 
@@ -124,7 +124,7 @@ The bot updates the existing operation rather than creating another expense. Edi
 | Laptop offline | Queue events, answers, and receipt evidence securely; show pending status and process them after sync. |
 | Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
 
-### Shared reference chats and asking the bot
+### Sums, category budgets, and asking the bot\n\nEach household member can independently request totals and category progress from the bot. Examples: `/sum UAH` for month-to-date net spending converted to UAH, `/summary UAH` for category spending, limits, remaining amounts and sliding averages, and `/budget groceries 12000 UAH` to set this month's groceries limit. The same budget data is available in Django; no separate spreadsheet or per-user budget store is maintained. Unclassified spend is shown separately until a reliable category is assigned. See [Budgets, category limits, and household summaries](specs/budgets-and-category-limits.md) for exact behavior.\n\n### Shared reference chats and asking the bot
 
 Keep the canonical definitions visible in Telegram rather than burying them in configuration files. Alongside the household transaction group, use dedicated reference chats (or topics, if preferred) for lists such as:
 
@@ -161,7 +161,7 @@ The PC remains authoritative. Cloud-side queues hold transport and clarification
 | [Product and user workflows](specs/product-and-user-workflows.md) | Telegram and Django interfaces, categories, receipts, refunds, hosting constraint, user experience |
 | [System architecture and deployment](specs/architecture-and-deployment.md) | Authority boundaries, cloud/local split, SQLite, synchronization, deployment |
 | [Repository architecture and shared interfaces](specs/repository-architecture-and-interfaces.md) | Repository ownership, dependency direction, SQLAlchemy/Alembic, Pydantic contracts, APIs, deployment boundaries |
-| [Ledger and accounting](specs/ledger-and-accounting.md) | Canonical domain, money/time, matching, transfers, refunds, corrections, reporting semantics |
+| [Ledger and accounting](specs/ledger-and-accounting.md) | Canonical domain, money/time, matching, transfers, refunds, corrections, reporting semantics |\n| [Budgets and category limits](specs/budgets-and-category-limits.md) | Multi-currency totals, category budgets, remaining spend, sliding averages, offline projection rules |
 | [Integrations and local processing](specs/integrations-and-local-processing.md) | Monobank, Silpo, Telegram, OCR, receipt decoding, local models, LLM boundaries |
 | [Security, data integrity, and recovery](specs/security-and-recovery.md) | Threats, credentials, network boundaries, audit, encrypted backups, recovery |
 | [Quality requirements and roadmap](specs/quality-and-roadmap.md) | Tests, quality gates, performance and deployment verification |
