@@ -113,6 +113,12 @@ The protocol between cloud services and the PC must define:
 
 A clarification answer must not be applied to a different or already-invalidated operation. Preserve enough context/version information to detect stale answers and ask again when necessary.
 
+## Budget summaries and projections
+
+Budget totals are queries over the canonical PC ledger and category allocations; they are not maintained by incrementing/decrementing a separate counter for every incoming bank event. Deterministic categorization and ledger commits update the local summary immediately. The cloud may serve a last-synchronized projection for Telegram requests, but it must expose its last-sync time and pending/unclassified events; it cannot independently finalize category assignments or claim current remaining budgets while the PC is offline.
+
+Budget persistence, currency conversion, sliding-average snapshots, and summary semantics are specified in [Budgets, category limits, and household summaries](budgets-and-category-limits.md).
+
 ## Deployment and operations
 
 - Django and the lightweight Telegram webhook may share a host only if measured limits and operational behavior support it.
