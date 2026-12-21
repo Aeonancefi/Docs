@@ -48,9 +48,9 @@ The lightweight cloud service should:
 - Persist pending clarification requests and answers while the PC is offline.
 - Synchronize them with the PC on reconnect using stable IDs, idempotency, expiry/retry policies, and explicit delivery/acknowledgement states.
 
-The cloud queue is transport/workflow state only. The PC remains canonical and validates/applies answers. Keep the hosted service stateless where practical, but do not sacrifice durable queue behavior.
+The cloud queue is transport/workflow state only. The PC remains canonical and validates/applies answers. Keep the hosted service stateless where practical, but do not sacrifice durable queue behavior. Budget-limit changes and transaction-category button selections use the same durable command queue and acknowledgement lifecycle as other edits. The bot distinguishes queued, applied, rejected, and needs-review states; queued edits are never represented as committed.
 
-The same boundary applies to manual changes submitted through hosted Django: cloud storage may retain a pending command and its delivery status, but only the PC-side domain service commits it to the authoritative ledger. The cloud must not independently calculate or finalize balances, categories, refunds, or financial reports.
+The same boundary applies to manual changes submitted through hosted Django or Telegram inline keyboards: cloud storage may retain a pending, versioned command and its delivery status, but only the PC-side domain service commits it to the authoritative ledger/budget store. Telegram callback payloads contain opaque action IDs; command details remain server-side. Every command records actor, command ID, target ID, expected record version, values, and timestamp. The PC validates authorization, scope, category, currency, period, and version before applying it. Duplicate callbacks are idempotent; stale keyboards are rejected and refreshed rather than overwriting newer state. The cloud must not independently calculate or finalize balances, categories, refunds, or financial reports.
 
 If the chosen free host sleeps or cannot guarantee webhook delivery/background execution, verify Telegram webhook retry behavior and use a reliable persisted queue or a suitable always-on service. Do not rely on an unverified sleeping web host as the only durable event receiver.
 
