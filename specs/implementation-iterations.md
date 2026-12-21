@@ -23,7 +23,7 @@ Do not begin by implementing every target repository or the full accounting plat
 **Outcome:** verified integration plan and a testable minimal deployment design.
 
 Tasks:
-1. Verify current Monobank API/webhook capabilities, event payloads, authentication/signature mechanism, delivery retries, supported account/card scope, pending/posted semantics, and any polling/statement fallback.
+1. Verify current Monobank API/webhook capabilities, event payloads, authentication/signature mechanism, delivery retries, supported account/card scope, pending/posted semantics, and any polling/statement fallback. The current personal API schema exposes statement item ID, description, MCC/original MCC, amount/operation amount, currency, hold state, timestamp, comment, receipt/invoice IDs, and optional counterparty identifiers; it does not document a general merchant ID or product basket. The statement endpoint is limited to 31 days plus one hour and one request per 60 seconds. Webhook delivery expects HTTP 200 within five seconds, retries after 60 and 600 seconds, then disables the webhook after another failure. Treat webhook payloads as untrusted until statement reconciliation.
 2. Confirm how to register and validate the webhook for the owner's intended card/account without exposing credentials.
 3. Create the Telegram Bot API bot, configure the numeric Telegram ID allowlist for both household members, and prove outbound delivery to the shared group. Record the group permissions and bot privacy-mode requirements.
 4. Verify the intended cloud host's quota semantics, persistence, sleep behavior, public webhook support, background execution, and logs. Do not assume a free host can receive events reliably while asleep.
@@ -160,7 +160,7 @@ Acceptance:
 Tasks:
 1. Define category CRUD and lifecycle: create, rename, reorder, optional hierarchy, archive/disable, merge, and historical preservation.
 2. Seed the initial categories through an explicit user-reviewed import. Categories are stored in the local database and have stable IDs.
-3. Add deterministic rules for exact merchant aliases, known descriptions/MCC hints, known household transfers, and explicit user corrections.
+3. Add deterministic rules for exact merchant aliases, known descriptions/MCC hints, known household transfers, and explicit user corrections. Treat merchant/MCC as transaction-level evidence only; a general retailer such as Silpo cannot classify the individual products in a mixed basket without receipt/item evidence.
 4. Add rule provenance, scope, precedence, confidence, conflict detection, and optional expiry/review.
 5. Benchmark a small local model on the actual PC under the 4 GB RAM constraint. Measure peak total RAM, CPU, latency, Ukrainian text quality, structured output, and classification accuracy.
 6. Add a `Categorizer` adapter that receives only the necessary transaction context and canonical category IDs.
