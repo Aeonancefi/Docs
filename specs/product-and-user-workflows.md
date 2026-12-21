@@ -52,6 +52,19 @@ It must support:
 
 Imported and manually entered operations use the same canonical ledger, validation, audit, and reconciliation rules.
 
+### Telegram sums, category summaries, and monthly limits
+
+Each household member can independently ask the bot for household totals and category summaries. Support concise commands such as /sum UAH, /summary UAH, and /budget; /budget groceries 12000 UAH sets the current month's groceries limit. The bot may support natural-language equivalents, but the basic commands must remain predictable.
+
+- /sum UAH, /sum USD, and /sum EUR return month-to-date net household spending converted to the requested currency, excluding internal transfers. State the period and conversion basis; show original-currency contributions and never add unlike currencies directly.
+- /summary UAH returns category net spend, configured limit, remaining amount, sliding average, and unclassified spend separately.
+- /budget shows current-month category limits and progress. A member can set/update a category limit for the current month.
+- Each member may make requests independently; responses must respect the household's configured visibility and authorization policy.
+- The bot uses the same canonical budget records and ledger aggregates as Django. It must not keep a separate spreadsheet-like budget state.
+- Django provides full editing/history and category-level charts. Historical limits remain available for comparison.
+
+See [Budgets, category limits, and household summaries](budgets-and-category-limits.md) for calculations, persistence, currency conversion, and stale/offline behavior.
+
 ### Operation entry and review
 
 Manual entry must capture the information relevant to the operation type: amount, currency, date/time, account or payment source, operation kind, category, counterparty/merchant, description, and optional item allocations/evidence. Defaults may reduce typing but must remain visible and editable. Support income, expenses, internal transfers, refunds/returns, and explicit adjustments. Do not silently treat a bank authorization, pending card operation, declined operation, reversal, or final posted transaction as separate expenses.
@@ -64,7 +77,7 @@ Cash income and expenses affect the configured cash account. A cash withdrawal f
 
 ## Categories and learned definitions
 
-The owner defines the canonical household category taxonomy through Django.
+The owner defines the canonical household category taxonomy through Django or the authorized Telegram management interface; both update the same canonical database.
 
 - Create, rename, reorder, disable/archive, and optionally nest categories.
 - Every finalized income or expense must use an active user-defined category or an explicitly configured system category.
