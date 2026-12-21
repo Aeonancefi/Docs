@@ -140,3 +140,12 @@ Acceptance:
 - Unknown transactions do not silently consume an arbitrary category budget.
 - Budget edits are scoped, audited, and immediately reflected in the current period.
 - Tests cover refunds, split allocations, missing exchange rates, offline/stale projections, and duplicate event processing.
+
+## Cloud-side deterministic classification and local verification
+
+The cloud database mirrors the latest PC-synchronized household data as a cache. It can use transaction metadata and previously PC-confirmed mappings to apply deterministic category suggestions without waiting for the PC. Such assignments are provisional and must be marked `local_review_required=true`; they are not yet PC-verified category decisions.
+
+When the PC reconnects, it re-checks provisional assignments using its current canonical taxonomy and local deterministic rules. Local AI is the next step only when deterministic evidence is insufficient and local resource policy permits it. Until review completes, show provisional spend separately from verified category spend (or clearly label it as pending review); do not treat it as a final budget allocation. A manual user correction is authoritative once validated by the PC and clears/replaces the relevant provisional assignment.
+
+The PC publishes corrections and verified classifications back to the cloud cache. Cloud-side deterministic results may be based on PC-confirmed mappings, but must never teach or confirm a mapping from their own unreviewed output. Track review state per item allocation where purchases are split. Keep cloud provisional, PC-verified, user-corrected, and unresolved totals distinguishable.
+
