@@ -27,6 +27,8 @@ Cloud services are limited to event collection, webhook handling, Telegram deliv
 
 The local worker fetches cloud work, validates it against canonical local data, applies it idempotently, and acknowledges completion. The PC initiates authenticated outbound connections where practical. Do not expose SQLite, Django administration, or an unrestricted PC API directly to the public internet.
 
+PC connectivity and AI execution readiness are separate states. The PC can be online and synchronizing while AI inference is paused or unavailable. The worker must always be able to fetch/acknowledge events, apply deterministic rules, process manual user commands, update the ledger, and publish status without loading a model or competing for GPU resources.
+
 ### Hosted Django while the PC is offline
 
 The hosted Django application cannot directly read or write the authoritative SQLite file. If offline access is offered, it may use a limited, last-synchronized read projection and a durable command queue:
@@ -54,7 +56,20 @@ The same boundary applies to manual changes submitted through hosted Django or T
 
 If the chosen free host sleeps or cannot guarantee webhook delivery/background execution, verify Telegram webhook retry behavior and use a reliable persisted queue or a suitable always-on service. Do not rely on an unverified sleeping web host as the only durable event receiver.
 
-## Laptop worker
+## Laptop worker and resource-aware AI scheduling
+
+Expose a small, explicit PC worker status to the cloud and bot. Do not collapse PC connectivity into AI availability. At minimum publish:
+- **Disconnected** — no recent authenticated worker heartbeat; cloud queues all commands and source events.
+- **Online / sync only** — worker is connected but AI is paused, disabled, or not permitted by current resource policy; deterministic work and manual commands continue.
+- **Online / AI available** — worker may claim eligible inference jobs.
+- **Busy / deferred** — GPU/CPU/RAM thresholds, an active game, user pause, or another resource guard prevents inference; jobs remain queued.
+- **Degraded / error** — worker or a processing dependency failed; preserve queued work and expose a concise reason/retry state.
+
+The worker should send heartbeats with a state timestamp, capability flags, queue cursors, and a non-sensitive deferral reason. The cloud must treat stale heartbeats as disconnected. The bot must show a human-readable status such as **PC offline**, **PC online · AI paused**, or **PC online · AI ready**, with last-seen/sync time.
+
+AI inference is opt-in per job and gated by local policy. Do not start an LLM merely because the PC booted or a job arrived. Support explicit user pause/resume and configurable resource thresholds; detect GPU load and optionally foreground/game activity. If the policy says defer, keep the job queued without blocking synchronization, deterministic categorization, manual categorization, or other non-AI work. Do not require the cloud to know detailed GPU telemetry; publish only readiness and a coarse deferral reason. On readiness change, resume eligible jobs safely and idempotently.
+
+The bot's **Categorize manually** path is always available when inference is deferred or the PC is disconnected. A user can categorize an entire purchase or allocate part of it across categories; the cloud queues the versioned command, and the PC applies it on reconnect. A partial allocation remains partial and the unallocated amount stays unclassified.
 
 When available, the laptop should:
 1. Fetch pending operations and source records.
@@ -107,7 +122,7 @@ The protocol between cloud services and the PC must define:
 - Expiry, retry, and dead-letter/error handling.
 - Conflict detection when a record changes while a clarification is outstanding.
 - Versioning for API payloads and schema evolution.
-- Recovery and resynchronization after long offline periods.
+- Recovery and resynchronization after long offline periods.\n- Separate worker connectivity and AI-readiness heartbeats, including stale-state detection and coarse deferral reasons.\n- Acknowledgement and replay semantics for manual whole-transaction and partial-allocation commands while AI jobs remain deferred.
 - Pagination/cursors, tombstones, payload size limits, retention, and compatibility rules for schema/API versions.
 - Conflict outcomes and user-visible status for queued edits; no silent last-write-wins for financial records.
 
@@ -123,7 +138,7 @@ Budget persistence, currency conversion, sliding-average snapshots, and summary 
 
 - Django and the lightweight Telegram webhook may share a host only if measured limits and operational behavior support it.
 - OCR and LLM inference run on the laptop, not the free web host.
-- The local worker runs opportunistically when the laptop is powered on and has free capacity.
+- The local worker runs opportunistically when the laptop is powered on. Synchronization and deterministic/manual processing can run while AI is paused; inference runs only when the local resource policy explicitly permits it.
 - External webhook receivers persist events before returning success.
 - Secrets are injected through deployment configuration, not source control.
 - Services expose health, queue age, retry, and failure status without leaking financial details.
