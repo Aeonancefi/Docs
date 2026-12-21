@@ -160,9 +160,9 @@ Questions should include enough context to identify the operation, offer concise
 
 ### Cloud-assisted classification and PC review
 
-The cloud has a synchronized cache of the PC database and may classify transactions deterministically from reliable metadata and PC-confirmed mappings while the PC is offline. Every cloud-generated category assignment is provisional and marked for local review; it is not a final ledger decision.
+The cloud has a synchronized cache of the PC database and may classify transactions deterministically from reliable metadata and PC-confirmed mappings while the PC is offline. Every cloud-generated category assignment is provisional and marked `local_ai_review_required=true`; it is not a final ledger decision, even when remote deterministic metadata rules produced it.
 
-When synchronized, the PC re-evaluates each provisional assignment using the current canonical taxonomy and local deterministic rules, then uses local AI only if ambiguity remains and resource policy permits it. AI-deferred assignments remain pending review. Users can still correct or manually allocate the purchase; validated PC corrections are sent back to the cloud and replace the cached provisional result.
+When synchronized, the PC validates each provisional assignment against the current canonical taxonomy and rules, then runs local AI to double-check every cloud-generated assignment. This is required even when the remote deterministic result appears certain; resource policy may defer the check, leaving it pending rather than silently skipping it. Users can still correct or manually allocate the purchase; validated PC corrections are sent back to the cloud and replace the cached provisional result.
 
-The cloud may reuse only PC-confirmed mappings/rules. It cannot learn a reusable rule from its own provisional classification. Review state belongs to each item allocation when a transaction is split, so one confirmed item does not falsely verify the entire purchase. Bot summaries must distinguish provisional/pending-review amounts from verified categorized spending.
+The cloud may reuse only PC-confirmed mappings/rules. It cannot learn a reusable rule from its own provisional classification. Review state belongs to each item allocation when a transaction is split, so one confirmed item does not falsely verify the entire purchase. Bot summaries must distinguish provisional/pending-local-AI-review amounts from AI-verified categorized spending.
 
