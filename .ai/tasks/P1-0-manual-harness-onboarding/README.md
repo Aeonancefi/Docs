@@ -41,7 +41,7 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [ ] Every future child repository is onboarded only after it exists and the owner requests integration.
 - [x] CI validates the manual integration without direct pushes to protected branches.
 - [x] User retains review, readiness, and merge authority.
-- [ ] The consumer root reading order requires the canonical Harness integration guide before target-specific instructions and task work.
+- [x] The consumer root reading order requires the canonical Harness integration guide before target-specific instructions and task work.
 
 ## Subtasks
 
@@ -52,7 +52,7 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [x] Maintain consumer registry | Record only real repositories and verified Harness pins.
 - [x] Verify manual integration | Validate the checklist and consumer-specific CI behavior.
 - [ ] Onboard future consumers | Open one focused PR after each child repository is created and requested.
-- [ ] Require integration guide before target work | Place the shared authority contract before consumer-specific reading and task work.
+- [x] Require integration guide before target work | Place the shared authority contract before consumer-specific reading and task work.
 - [x] Record validation evidence | Link the passing exact-head PR CI run.
 
 ## PR allocation
