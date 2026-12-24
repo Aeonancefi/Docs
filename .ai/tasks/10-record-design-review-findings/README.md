@@ -41,6 +41,7 @@ Create one task record per independent area: cloud-cache security and synchroniz
 - [x] Preserve unresolved decisions | Mark recommendations as proposals, not approved requirements.
 - [x] Index the new tasks | Link every task record from the active-task index.
 - [x] Validate task mapping | Ensure commit subjects map to exact task and subtask labels.
+- [x] Record CI evidence | Link the passing exact-head PR validation.
 
 ## Pull-request allocation
 
@@ -49,4 +50,4 @@ One focused PR for backlog capture only. Product specification changes and runti
 ## Verification
 
 - [x] All six task records and the active-task index are included in the PR.
-- [ ] Re-run exact-head PR CI after correcting the commit-to-task mapping.
+- [x] Re-run exact-head PR CI after correcting the commit-to-task mapping: [run 51597723941](https://github.com/Aeonancefi/Docs/actions/runs/51597723941).
