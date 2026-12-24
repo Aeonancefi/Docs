@@ -52,3 +52,4 @@ One focused PR for backlog capture only. Product specification changes and runti
 
 - [x] All six task records and the active-task index are included in the PR.
 - [x] Re-run exact-head PR CI after correcting the commit-to-task mapping: [run 51598828885](https://github.com/Aeonancefi/Docs/actions/runs/51598828885).
+- [x] Refresh final PR-head evidence: [run 51599496160](https://github.com/Aeonancefi/Docs/actions/runs/51599496160) passed on the final PR head.
