@@ -23,7 +23,7 @@ Do not begin by implementing every target repository or the full accounting plat
 **Outcome:** verified integration plan and a testable minimal deployment design.
 
 Tasks:
-1. Verify current Monobank API/webhook capabilities, event payloads, authentication/signature mechanism, delivery retries, supported account/card scope, pending/posted semantics, and any polling/statement fallback.
+1. Verify current Monobank API/webhook capabilities, event payloads, authentication/signature mechanism, delivery retries, supported account/card scope, pending/posted semantics, and any polling/statement fallback. The current personal API schema exposes statement item ID, description, MCC/original MCC, amount/operation amount, currency, hold state, timestamp, comment, receipt/invoice IDs, and optional counterparty identifiers; it does not document a general merchant ID or product basket. The statement endpoint is limited to 31 days plus one hour and one request per 60 seconds. Webhook delivery expects HTTP 200 within five seconds, retries after 60 and 600 seconds, then disables the webhook after another failure. Treat webhook payloads as untrusted until statement reconciliation.
 2. Confirm how to register and validate the webhook for the owner's intended card/account without exposing credentials.
 3. Create the Telegram Bot API bot, configure the numeric Telegram ID allowlist for both household members, and prove outbound delivery to the shared group. Record the group permissions and bot privacy-mode requirements.
 4. Verify the intended cloud host's quota semantics, persistence, sleep behavior, public webhook support, background execution, and logs. Do not assume a free host can receive events reliably while asleep.
@@ -155,18 +155,19 @@ Acceptance:
 
 ## Iteration 5 — Canonical categories and local categorizer
 
-**Outcome:** transactions receive safe category suggestions using the owner's taxonomy, with deterministic rules first and a local LLM fallback.
+**Outcome:** transactions receive safe category suggestions using the owner's taxonomy; cloud-generated deterministic assignments are always double-checked by local AI before PC verification, while locally initiated categorization uses deterministic rules first and local LLM fallback.
 
 Tasks:
 1. Define category CRUD and lifecycle: create, rename, reorder, optional hierarchy, archive/disable, merge, and historical preservation.
 2. Seed the initial categories through an explicit user-reviewed import. Categories are stored in the local database and have stable IDs.
-3. Add deterministic rules for exact merchant aliases, known descriptions/MCC hints, known household transfers, and explicit user corrections.
+3. Add deterministic rules for exact merchant aliases, known descriptions/MCC hints, known household transfers, and explicit user corrections. Treat merchant/MCC as transaction-level evidence only; a general retailer such as Silpo cannot classify the individual products in a mixed basket without receipt/item evidence.
 4. Add rule provenance, scope, precedence, confidence, conflict detection, and optional expiry/review.
 5. Benchmark a small local model on the actual PC under the 4 GB RAM constraint. Measure peak total RAM, CPU, latency, Ukrainian text quality, structured output, and classification accuracy.
 6. Add a `Categorizer` adapter that receives only the necessary transaction context and canonical category IDs.
 7. Validate model output against a strict schema and domain rules. Model output is a suggestion; it cannot create categories, change amount/currency/account, execute tools, or finalize a record.
 8. Ask the user only when deterministic rules and model confidence are insufficient or conflicting.
 9. Turn a correction into a reusable rule only when its scope is clear; keep the rule editable and auditable.
+10. Ensure a confirmed category assignment immediately changes the derived category-spend aggregate; leave ambiguous operations visibly unclassified rather than guessing.
 
 Acceptance:
 - Every finalized income/expense references an existing active category or explicit system category.
@@ -175,6 +176,7 @@ Acceptance:
 - Low-confidence, conflicting, or invalid suggestions request clarification.
 - User corrections override automated suggestions.
 - Repeated representative tests meet a documented accuracy/latency/RAM baseline; otherwise keep the LLM disabled and use rules plus questions.
+- A deterministic category mapping updates the correct category aggregate without invoking the LLM.
 
 ## Iteration 6 — Complete the local-first processing loop
 
@@ -183,8 +185,12 @@ Acceptance:
 Tasks:
 - Implement authenticated PC-initiated synchronization with cursors, stable IDs, versioned contracts, acknowledgements, retries, and dead-letter handling.
 - Add local job orchestration and safe restart/replay.
+- Publish independent PC connectivity and AI-readiness states to the cloud: disconnected, online/sync-only, online/AI-ready, busy/deferred, and degraded/error.
+- Add explicit AI pause/resume and resource-aware inference scheduling. GPU load, game/foreground activity, and configurable CPU/RAM/GPU thresholds can defer inference without blocking sync, deterministic rules, or manual commands.
+- Keep deferred AI jobs queued and resume them idempotently when the worker reports AI-ready.
 - Transfer staged evidence to the PC evidence store and verify hashes before cloud cleanup.
 - Send clarification questions through the Bot API and persist answers while the PC is offline.
+- Support manual whole-transaction and partial item/amount allocations from Telegram buttons while the PC is offline or AI is deferred; preserve unallocated remainder as unclassified.
 - Apply answers only to the referenced operation/version; detect stale answers and request a new answer if needed.
 - Add operational health, queue age, retry counts, and backup freshness.
 - Keep cloud data limited to transport state and a minimal read projection if required.
@@ -192,6 +198,9 @@ Tasks:
 Acceptance:
 - PC can be offline and later resume without loss or duplicate financial effects.
 - Every queued event/command has a visible terminal or pending state.
+- The bot distinguishes PC offline, PC online with AI paused/deferred, and PC online with AI ready.
+- AI jobs are not started while resource policy blocks inference; synchronization and manual categorization remain functional.
+- A manual partial allocation can be queued and later applied without assigning its remainder or duplicating financial effects.
 - Stale/conflicting commands are rejected or sent for user resolution, never silently last-write-wins.
 - Evidence is verified before cloud staging copies are removed.
 - Restore and replay do not reapply completed effects.
@@ -204,12 +213,19 @@ Tasks:
 - Expand local Django UI/admin for categories, mappings, transactions, accounts, evidence, audit, and reconciliation.
 - Add search/filter, manual create/edit/void, duplicate review, and category/rule management.
 - Add monthly/annual category, item, merchant, recipient, cash/card, income/expense, and net-spending reports.
+- Add currency-aware /sum UAH|USD|EUR and /summary UAH|USD|EUR Telegram requests, with original-currency breakdowns and explicit conversion provenance.
+- Add the monthly category-budget table, current-month limit editing, remaining-budget calculations, and persisted sliding-average snapshots using the previous three completed months by default.
+- Keep unclassified spend separate from categorized budget consumption; mark cloud projections stale while the PC is offline.
 - Add pie/donut charts, trends, and drill-down to underlying records.
 - Add household/member attribution and account balances.
 - If hosted access is required, implement a visibly stale read projection and queued versioned commands; show edits as pending until PC acknowledgement.
 
 Acceptance:
 - Every displayed total is reproducible from canonical ledger entries.
+- /sum UAH, /sum USD, and /sum EUR never add unlike currencies without a documented conversion.
+- Category summaries show net spend, limit, remaining amount, sliding average/window, and unclassified spend separately.
+- Both household members can view summaries and update authorized current-month limits through Telegram; Django exposes the same records.
+- Editing an operation, allocation, category, refund, or exchange-rate record recomputes affected aggregates idempotently.
 - Hosted stale data is visibly marked with its last sync time.
 - A queued edit is never displayed as committed before PC acknowledgement.
 - Conflicts and rejected edits are visible and recoverable.
@@ -282,3 +298,10 @@ Do not start a later iteration merely because its code is easy to prototype. The
 ## Immediate next work
 
 Start with Iteration 0. Verify Monobank event capabilities, Telegram bot delivery, and hosting persistence. Then implement only Iteration 1: one supported Monobank card event reliably becomes one Telegram notification. Keep the initial event inbox minimal and durable; defer the financial ledger, OCR, LLM, and Django until their iterations.
+
+Iteration 5 — extend acceptance criteria:
+- Cloud deterministic categorization may use only current cached metadata, canonical category IDs, and PC-confirmed mappings; every cloud-generated assignment sets `local_ai_review_required=true`, including exact deterministic metadata matches.
+- PC synchronization validates provisional assignments with local rules and requires local AI to double-check each one; resource deferral leaves `local_ai_review_required=true` and the assignment provisional.
+- PC corrections and verified decisions update the cloud cache idempotently; cloud provisional outputs never become confirmed reusable rules by themselves.
+- Split purchases track local-AI-review state per allocation, and reports distinguish provisional from PC-verified category totals.
+

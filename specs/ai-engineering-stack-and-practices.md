@@ -207,6 +207,12 @@ Financial mutation tools must be narrowly scoped, permission-checked, audited, a
 
 Learn MCP after ordinary REST APIs, authentication, authorization, and tool schemas are solid.
 
+### Optional low-power/mobile worker experiment
+
+A spare Android phone may be evaluated as an always-on host for deterministic transaction processing and occasional small local-model inference. This is an experiment, not an architectural dependency. Measure sustained background execution under Android power management, restart recovery, thermal throttling, memory pressure, storage, network reconnect behavior, and safe continuous charging. Do not assume a model can remain resident or a worker can run continuously just because a short foreground test succeeds.
+
+Budget arithmetic and known-category matching require no LLM. Keep deterministic rules available independently; invoke a model only for ambiguous receipt/transaction interpretation. If the phone cannot reliably run a supervised worker, use the PC or a small dedicated always-on host instead.
+
 ## 5. C++ and systems engineering track
 
 Python remains the application and orchestration language. Use C++ only where it provides a measurable systems-level benefit or a deliberate learning objective.

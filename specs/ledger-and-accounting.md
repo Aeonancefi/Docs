@@ -126,6 +126,14 @@ The owner controls the canonical category taxonomy. Every finalized income/expen
 - Define whether categories apply at operation level, item-allocation level, or both. Where item-level categories are used, operation totals must reconcile to their allocations.
 - Rule precedence must be deterministic and documented (for example, explicit user correction over a specific merchant/item mapping over broad heuristics). Detect conflicting rules rather than relying on incidental query order.
 
+## Category budgets and spend aggregates
+
+Category limits and spend summaries are derived from the canonical ledger, not maintained as mutable per-transaction counters. The detailed user workflow and budget persistence model are defined in [Budgets, category limits, and household summaries](budgets-and-category-limits.md).
+
+Persist monthly budget records with a unique compound key over budget month, category, household/member scope, and currency. Store the user-configured limit separately from the persisted sliding-average snapshot and its calculation metadata. A category budget is denominated in one currency; converted spend must retain exchange-rate provenance.
+
+Calculate remaining budget as the configured limit minus net categorized expense allocations for the period. Linked refunds reduce the original category allocation. Transfers and income do not consume expense budgets. Unclassified and not-yet-synchronized operations remain visible separately and must not be silently assigned to a category.
+
 ## Reporting semantics
 
 Reports must distinguish:
@@ -138,6 +146,7 @@ Reports must distinguish:
 - Account balances and account-to-account transfers.
 - Pending authorizations versus posted/settled operations where available.
 - Original currency amounts and converted household totals with the applied rate metadata.
+- Category budget limits, net spend, remaining amount, sliding-average comparison, and separately reported unclassified spend.
 - Shared versus member-attributed operations where configured.
 
 Provide monthly and annual totals, trends, category and item drill-downs, merchant/recipient breakdowns, and household/per-member views where useful. Every aggregate should be traceable to the underlying ledger entries and allocations.
@@ -153,3 +162,18 @@ For each financial effect, retain enough information to answer:
 - Was the result automatic, reviewed, or manually overridden?
 
 Logs and audit history must not expose credentials or unnecessary sensitive receipt contents.
+
+## Classification provenance and verification state
+
+A category assignment is not fully described by `category_id` alone. Persist its origin and verification lifecycle so cloud automation can be useful without becoming authoritative. At minimum, each operation-level classification or item allocation records:
+
+- `category_id` and the target allocation/amount where applicable.
+- `decision_origin`: cloud deterministic, PC deterministic, local AI, or user.
+- `local_ai_review_required` and `local_ai_review_status` (pending local-AI review, AI-verified, corrected, or rejected).
+- Rule/model version and confidence/evidence references when applicable.
+- Record version and timestamps for conflict detection and audit.
+
+Cloud deterministic assignments based on transaction metadata or previously PC-confirmed mappings are provisional and set `local_ai_review_required=true`. The PC validates them against current canonical rules and evidence, then requires local AI to double-check every such cloud-generated assignment, not only ambiguous ones. Resource policy may defer this review, leaving the flag set and the assignment provisional. A user correction validated by the PC supersedes the provisional result. The PC then synchronizes its canonical decision and any explicitly approved reusable mapping back to the cloud cache.
+
+For split purchases, verification state is per allocation, not just per operation. Reports must not count a provisional assignment as PC-verified spend. Keep provisional/pending-local-AI-review, AI-verified, corrected, and unresolved amounts separately traceable. A stale cloud rule/category version must cause abstention, not a guessed assignment.
+

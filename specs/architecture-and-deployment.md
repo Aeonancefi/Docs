@@ -23,9 +23,11 @@ The PC/laptop is the authoritative host for:
 - Learned aliases, mappings, and classification rules.
 - Reconciliation state and financial history.
 
-Cloud services are limited to event collection, webhook handling, Telegram delivery, and durable clarification transport while the PC is offline. Cloud-side pending work is not a second ledger and must not become authoritative for categories or financial decisions.
+The cloud hosts a synchronized cache/replica of the PC-owned database, in addition to event collection, webhook handling, Telegram delivery, and durable clarification transport. It may apply its own deterministic categorization from reliable transaction metadata and PC-confirmed mappings. These cloud-generated assignments are provisional and explicitly require local AI review; the cloud cache never becomes authoritative for the ledger or final financial classifications.
 
 The local worker fetches cloud work, validates it against canonical local data, applies it idempotently, and acknowledges completion. The PC initiates authenticated outbound connections where practical. Do not expose SQLite, Django administration, or an unrestricted PC API directly to the public internet.
+
+PC connectivity and AI execution readiness are separate states. The PC can be online and synchronizing while AI inference is paused or unavailable. The worker must always be able to fetch/acknowledge events, apply deterministic rules, process manual user commands, update the ledger, and publish status without loading a model or competing for GPU resources.
 
 ### Hosted Django while the PC is offline
 
@@ -48,13 +50,26 @@ The lightweight cloud service should:
 - Persist pending clarification requests and answers while the PC is offline.
 - Synchronize them with the PC on reconnect using stable IDs, idempotency, expiry/retry policies, and explicit delivery/acknowledgement states.
 
-The cloud queue is transport/workflow state only. The PC remains canonical and validates/applies answers. Keep the hosted service stateless where practical, but do not sacrifice durable queue behavior.
+The cloud queue is transport/workflow state only. The PC remains canonical and validates/applies answers. Keep the hosted service stateless where practical, but do not sacrifice durable queue behavior. Budget-limit changes and transaction-category button selections use the same durable command queue and acknowledgement lifecycle as other edits. The bot distinguishes queued, applied, rejected, and needs-review states; queued edits are never represented as committed.
 
-The same boundary applies to manual changes submitted through hosted Django: cloud storage may retain a pending command and its delivery status, but only the PC-side domain service commits it to the authoritative ledger. The cloud must not independently calculate or finalize balances, categories, refunds, or financial reports.
+The same boundary applies to manual changes submitted through hosted Django or Telegram inline keyboards: cloud storage may retain a pending, versioned command and its delivery status, but only the PC-side domain service commits it to the authoritative ledger/budget store. Telegram callback payloads contain opaque action IDs; command details remain server-side. Every command records actor, command ID, target ID, expected record version, values, and timestamp. The PC validates authorization, scope, category, currency, period, and version before applying it. Duplicate callbacks are idempotent; stale keyboards are rejected and refreshed rather than overwriting newer state. The cloud must not independently calculate or finalize balances, categories, refunds, or financial reports.
 
 If the chosen free host sleeps or cannot guarantee webhook delivery/background execution, verify Telegram webhook retry behavior and use a reliable persisted queue or a suitable always-on service. Do not rely on an unverified sleeping web host as the only durable event receiver.
 
-## Laptop worker
+## Laptop worker and resource-aware AI scheduling
+
+Expose a small, explicit PC worker status to the cloud and bot. Do not collapse PC connectivity into AI availability. At minimum publish:
+- **Disconnected** — no recent authenticated worker heartbeat; cloud queues all commands and source events.
+- **Online / sync only** — worker is connected but AI is paused, disabled, or not permitted by current resource policy; deterministic work and manual commands continue.
+- **Online / AI available** — worker may claim eligible inference jobs.
+- **Busy / deferred** — GPU/CPU/RAM thresholds, an active game, user pause, or another resource guard prevents inference; jobs remain queued.
+- **Degraded / error** — worker or a processing dependency failed; preserve queued work and expose a concise reason/retry state.
+
+The worker should send heartbeats with a state timestamp, capability flags, queue cursors, and a non-sensitive deferral reason. The cloud must treat stale heartbeats as disconnected. The bot must show a human-readable status such as **PC offline**, **PC online · AI paused**, or **PC online · AI ready**, with last-seen/sync time.
+
+AI inference is opt-in per job and gated by local policy. Do not start an LLM merely because the PC booted or a job arrived. Support explicit user pause/resume and configurable resource thresholds; detect GPU load and optionally foreground/game activity. If the policy says defer, keep the job queued without blocking synchronization, deterministic categorization, manual categorization, or other non-AI work. Do not require the cloud to know detailed GPU telemetry; publish only readiness and a coarse deferral reason. On readiness change, resume eligible jobs safely and idempotently.
+
+The bot's **Categorize manually** path is always available when inference is deferred or the PC is disconnected. A user can categorize an entire purchase or allocate part of it across categories; the cloud queues the versioned command, and the PC applies it on reconnect. A partial allocation remains partial and the unallocated amount stays unclassified.
 
 When available, the laptop should:
 1. Fetch pending operations and source records.
@@ -62,7 +77,7 @@ When available, the laptop should:
 3. Run image preprocessing and Ukrainian OCR.
 4. Parse and validate receipt structure and line items.
 5. Apply deterministic categorization and matching rules.
-6. Invoke a local LLM only for ambiguous interpretation.
+6. For a cloud-generated provisional category, run the required local-AI double-check before marking it verified; for locally initiated classification, invoke local AI when deterministic rules and evidence are insufficient.
 7. Reconcile purchases, receipts, transfers, and full/partial refunds.
 8. Send only necessary clarification prompts through the bot.
 9. Persist results, decisions, confidence, and processing logs.
@@ -108,16 +123,24 @@ The protocol between cloud services and the PC must define:
 - Conflict detection when a record changes while a clarification is outstanding.
 - Versioning for API payloads and schema evolution.
 - Recovery and resynchronization after long offline periods.
+- Separate worker connectivity and AI-readiness heartbeats, including stale-state detection and coarse deferral reasons.
+- Acknowledgement and replay semantics for manual whole-transaction and partial-allocation commands while AI jobs remain deferred.
 - Pagination/cursors, tombstones, payload size limits, retention, and compatibility rules for schema/API versions.
 - Conflict outcomes and user-visible status for queued edits; no silent last-write-wins for financial records.
 
 A clarification answer must not be applied to a different or already-invalidated operation. Preserve enough context/version information to detect stale answers and ask again when necessary.
 
+## Budget summaries and projections
+
+Budget totals are queries over the canonical PC ledger and category allocations; they are not maintained by incrementing/decrementing a separate counter for every incoming bank event. Deterministic categorization and ledger commits update the local summary immediately. The cloud may serve a last-synchronized projection for Telegram requests, but it must expose its last-sync time and pending/unclassified events; it cannot independently finalize category assignments or claim current remaining budgets while the PC is offline.
+
+Budget persistence, currency conversion, sliding-average snapshots, and summary semantics are specified in [Budgets, category limits, and household summaries](budgets-and-category-limits.md).
+
 ## Deployment and operations
 
 - Django and the lightweight Telegram webhook may share a host only if measured limits and operational behavior support it.
 - OCR and LLM inference run on the laptop, not the free web host.
-- The local worker runs opportunistically when the laptop is powered on and has free capacity.
+- The local worker runs opportunistically when the laptop is powered on. Synchronization and deterministic/manual processing can run while AI is paused; inference runs only when the local resource policy explicitly permits it.
 - External webhook receivers persist events before returning success.
 - Secrets are injected through deployment configuration, not source control.
 - Services expose health, queue age, retry, and failure status without leaking financial details.
@@ -138,3 +161,18 @@ For clarification:
 For receipts:
 
 `Telegram reply or direct upload → evidence storage → OCR/parsing → candidate match → finance-core reconciliation → enrich existing purchase or create eligible cash expense`
+
+## Cloud cache and provisional categorization
+
+The cloud database is a synchronized cache of the PC-owned financial database, not merely an event inbox and not an independent authority. It may hold a queryable replica/projection of operations, accounts, categories, allocations, mappings, and relevant version metadata so the bot can answer quickly and process safe metadata-only rules while the PC is offline. The PC remains the sole authority for accepting financial state and for publishing canonical corrections.
+
+The cloud may apply deterministic categorization when transaction metadata is sufficient (for example, an exact previously confirmed merchant/description mapping). This is a provisional cache-side result: every category or item allocation produced by cloud-side automation must carry `local_ai_review_required=true` until the PC's local AI has double-checked it. This requirement applies even when the cloud assignment came from an exact deterministic metadata mapping; it is not merely a fallback for ambiguous cases. The bot and reports must distinguish provisional/pending-local-review assignments from PC-verified assignments; do not silently present them as fully verified.
+
+On synchronization, the PC re-checks every provisional assignment against its canonical taxonomy, rules, and available evidence, and schedules the required local-AI double-check for each cloud-generated assignment, even when the cloud's deterministic result appears certain. Local deterministic checks may detect invalid IDs, stale rules, or contradictions and may reject/override an assignment, but they do not silently clear the AI-review requirement. The local AI result is a suggestion subject to schema/domain validation; the PC-side finance service decides what becomes canonical. If AI is deferred by resource policy, the assignment remains provisional with `local_ai_review_required=true`; synchronization, deterministic safety checks, and manual corrections continue.
+
+The PC sends canonical transaction changes, user corrections, confirmed/rejected classifications, and approved reusable mapping/rule changes back to the cloud. The cloud updates its cache from these authoritative updates and may use confirmed mappings for future deterministic provisional classifications. It must not promote its own provisional result into a confirmed mapping or overwrite a newer PC version. Synchronization uses stable IDs, record versions, origin/version metadata, idempotency, and explicit acknowledgements; conflicts are retained for resolution, never settled by silent last-write-wins.
+
+A minimal classification record/state must include the assigned category/allocation, decision origin (cloud deterministic, PC deterministic, local AI, or user), rule/model version where applicable, confidence/evidence references where applicable, `local_ai_review_required`, AI review state, and canonical record version. Suggested review states include `pending_local_ai_review`, `ai_verified`, `corrected`, and `rejected`. Store this at the allocation level when a purchase is split across categories; an operation-level flag alone cannot represent mixed verification states.
+
+Cloud deterministic processing must use the same versioned contracts and compatible canonical category IDs/rule snapshots as the PC. If its cache or rule version is stale, it must abstain and leave the amount unclassified/pending rather than guess. Cloud cache freshness, provisional classification totals, and pending local-AI-review counts must be visible in bot status and summaries.
+

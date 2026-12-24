@@ -95,6 +95,7 @@ All HTTP endpoints use a versioned prefix such as `/api/v1`. Commands and events
 - `CategorySuggestion`: existing category ID, confidence, explanation code, and rule/model provenance. A free-form category name is not an acceptable final assignment.
 - `ClarificationRequest` and `ClarificationAnswer`: stable request ID, target operation/version, question context, authorized actor, answer, and lifecycle state.
 - `SyncAcknowledgement`: event/command ID, applied/rejected/conflict outcome, resulting local version, and machine-readable reason.
+- `CategoryBudget` and `BudgetSummary`: period/category/scope/currency, user limit, sliding-average snapshot metadata, categorized net spend, remaining amount, unclassified amount, and projection freshness.
 
 Keep raw provider payloads as protected evidence in the integration intake store; do not force provider-specific fields into the canonical ledger schema. Contracts must be documented with examples and compatibility policy.
 
@@ -157,6 +158,7 @@ Back up consistent SQLite snapshots plus referenced evidence, schema/migration m
 
 `finance-core` is the sole owner of:
 - Accounts, account balances, household members, and attribution.
+- Monthly category budgets, budget scopes, sliding-average snapshots, and spend aggregates.
 - Operations: income, expense, transfer, refund/return, and audited adjustment/void.
 - Canonical categories and optional supplementary tags.
 - Merchant/recipient/item aliases and learned mapping rules.

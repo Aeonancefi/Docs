@@ -26,6 +26,12 @@ Required engineering properties:
 - Manual edits, voids, duplicate merges, and audit history.
 - Currency precision, rounding, and timezone boundaries.
 - Multi-currency conversion and reporting-rate reproducibility.
+- /sum UAH/USD/EUR conversion, original-currency breakdowns, and missing-rate behavior.
+- Monthly category budget compound-key uniqueness across period/category/scope/currency.
+- Budget remaining calculations after refunds, split allocations, and category corrections.
+- Sliding-average snapshots, zero-spend months, window boundaries, and recalculation after historical edits.
+- Unclassified spend separation and stale cloud budget projections while the PC is offline.
+- Independent Telegram access and budget-change audit history for both household members.
 - Pending authorization → posted transaction reconciliation, declines, reversals, and chargebacks.
 - Bank-to-cash withdrawals, cash deposits, opening balances, cash-count reconciliation, and account balance discrepancies.
 - Shared/member attribution, split allocations, and allocation-total reconciliation.
@@ -49,6 +55,15 @@ Required engineering properties:
 - OCR/LLM evaluation against labeled examples.
 - LLM schema violations, invented values, unknown categories, and prompt-injection-like receipt content.
 - Deterministic rule tests that do not require an LLM.
+
+### Worker availability and AI scheduling
+- PC heartbeat expiry and disconnected-state detection.
+- Separate sync connectivity and AI readiness; verify status transitions and stale status handling.
+- AI pause/resume and resource guard behavior under GPU load, gaming/foreground activity, CPU/RAM pressure, and model runtime failure.
+- Confirm no model is loaded or inference started while policy defers AI.
+- Confirm sync, deterministic categorization, manual whole-transaction categorization, and partial allocations continue while AI is deferred.
+- Manual partial allocations reconcile exactly and leave the remainder unclassified.
+- Deferred inference jobs resume idempotently after AI readiness returns.
 
 ### Operations and recovery
 - Backup creation, integrity verification, retention, and restore.

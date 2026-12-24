@@ -36,6 +36,20 @@ Telegram is the primary everyday interface for both household members.
 
 The Bot API bot and owner Telethon client have separate identities, permissions, and credentials. Both household members use the shared group and reply to the bot's transaction messages. Attribute every action to its actual sender using verified Telegram numeric user IDs; never rely on display names or usernames. Keep the owner session within the owner's explicitly authorized scope.
 
+### Button-driven Telegram budget controls
+
+The bot should expose a compact inline-keyboard interface rather than making users memorize commands or type category names. Commands such as /sum UAH may remain as shortcuts, but all common budget actions must be reachable through buttons.
+
+The private bot chat is the default surface for each member's own navigation and summaries; the shared household group remains the place for transaction notifications, receipts, and transaction-specific questions. Both members use the same bot and can independently open **Overview**, **Budgets**, **Transactions to review**, and **Add cash operation**. Authorization and response visibility are determined by the sender's numeric Telegram ID and household policy.
+
+Budget flow: **Budgets → month → currency (UAH/USD/EUR) → scope (household/member) → category**. The category page shows net spend, limit, remaining, sliding average, and data freshness. **Change limit** opens a numeric keypad and a confirmation step; no free-text category entry is needed. Paginate long category lists and sort over-limit/near-limit categories first. Store personal navigation defaults separately from shared budget data.
+
+For a transaction that cannot be categorized from reliable metadata or itemized receipt evidence, show category buttons derived from the configured taxonomy and context, plus **Categorize manually**, **Mixed purchase**, **Attach receipt**, **Not sure**, and **Skip for now**. A whole-transaction category is accepted only when the member confirms it applies to the entire purchase. Manual categorization offers **Entire purchase** or **Split purchase**. Split mode allows named items or unnamed portions to be allocated to categories; it shows the allocated and remaining amounts and requires reconciliation before completion. Partial allocations may be saved, with the remainder explicitly unclassified. Do not force a merchant into one category based on merchant identity alone.
+
+Example: a matched Silpo digital receipt with complete line items can be categorized per good. AliExpress is a better mixed-merchant example: an order may lack a usable per-good receipt, and item descriptions are irregular. Offer manual full or partial allocation immediately rather than waiting for an AI response.
+
+Budget edits and transaction answers become durable, versioned commands in the cloud queue. The PC validates and applies them to the canonical ledger/budget store. Manual categorization commands are accepted even when the PC is offline or AI is paused; the cloud shows them as pending until the PC acknowledges application. The bot shows queued/applied/rejected states; stale buttons cannot overwrite newer records. While the PC is offline, show last-sync time and never present pending changes or stale aggregates as committed/current.
+
 ### Django
 
 Django is the owner's full management and reporting interface, not a requirement for routine bookkeeping.
@@ -52,6 +66,19 @@ It must support:
 
 Imported and manually entered operations use the same canonical ledger, validation, audit, and reconciliation rules.
 
+### Telegram sums, category summaries, and monthly limits
+
+Each household member can independently ask the bot for household totals and category summaries. Support concise commands such as /sum UAH, /summary UAH, and /budget; /budget groceries 12000 UAH sets the current month's groceries limit. The bot may support natural-language equivalents, but the basic commands must remain predictable.
+
+- /sum UAH, /sum USD, and /sum EUR return month-to-date net household spending converted to the requested currency, excluding internal transfers. State the period and conversion basis; show original-currency contributions and never add unlike currencies directly.
+- /summary UAH returns category net spend, configured limit, remaining amount, sliding average, and unclassified spend separately.
+- /budget shows current-month category limits and progress. A member can set/update a category limit for the current month.
+- Each member may make requests independently; responses must respect the household's configured visibility and authorization policy.
+- The bot uses the same canonical budget records and ledger aggregates as Django. It must not keep a separate spreadsheet-like budget state.
+- Django provides full editing/history and category-level charts. Historical limits remain available for comparison.
+
+See [Budgets, category limits, and household summaries](budgets-and-category-limits.md) for calculations, persistence, currency conversion, and stale/offline behavior.
+
 ### Operation entry and review
 
 Manual entry must capture the information relevant to the operation type: amount, currency, date/time, account or payment source, operation kind, category, counterparty/merchant, description, and optional item allocations/evidence. Defaults may reduce typing but must remain visible and editable. Support income, expenses, internal transfers, refunds/returns, and explicit adjustments. Do not silently treat a bank authorization, pending card operation, declined operation, reversal, or final posted transaction as separate expenses.
@@ -64,7 +91,7 @@ Cash income and expenses affect the configured cash account. A cash withdrawal f
 
 ## Categories and learned definitions
 
-The owner defines the canonical household category taxonomy through Django.
+The owner defines the canonical household category taxonomy through Django or the authorized Telegram management interface; both update the same canonical database.
 
 - Create, rename, reorder, disable/archive, and optionally nest categories.
 - Every finalized income or expense must use an active user-defined category or an explicitly configured system category.
@@ -130,3 +157,12 @@ Questions should include enough context to identify the operation, offer concise
 - Refunds reverse original purchase allocations.
 - Both members can correct records through interfaces suited to their devices.
 - The owner can inspect and explain every reported total.
+
+### Cloud-assisted classification and PC review
+
+The cloud has a synchronized cache of the PC database and may classify transactions deterministically from reliable metadata and PC-confirmed mappings while the PC is offline. Every cloud-generated category assignment is provisional and marked `local_ai_review_required=true`; it is not a final ledger decision, even when remote deterministic metadata rules produced it.
+
+When synchronized, the PC validates each provisional assignment against the current canonical taxonomy and rules, then runs local AI to double-check every cloud-generated assignment. This is required even when the remote deterministic result appears certain; resource policy may defer the check, leaving it pending rather than silently skipping it. Users can still correct or manually allocate the purchase; validated PC corrections are sent back to the cloud and replace the cached provisional result.
+
+The cloud may reuse only PC-confirmed mappings/rules. It cannot learn a reusable rule from its own provisional classification. Review state belongs to each item allocation when a transaction is split, so one confirmed item does not falsely verify the entire purchase. Bot summaries must distinguish provisional/pending-local-AI-review amounts from AI-verified categorized spending.
+

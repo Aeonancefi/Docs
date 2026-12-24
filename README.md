@@ -15,6 +15,7 @@ This repository is the project's documentation and architectural source of truth
 - **Local-first data:** the PC hosts the authoritative transaction and category database. Lightweight cloud services collect events and preserve clarification work while the PC is offline.
 - **Traceable accounting:** receipts enrich purchases instead of duplicating them; refunds reverse original allocations; internal transfers and cash withdrawals are not counted as expenses.
 - **Account-aware:** bank/card and cash accounts have balances, opening points, reconciliation, explicit currencies, and transfer handling.
+- **Budget-aware:** request UAH/USD/EUR totals, category spend and remaining monthly limits, and compare spending with a persisted sliding average through compact Telegram buttons or optional command shortcuts.
 - **Offline-tolerant:** when the PC is offline, cloud services queue events, answers, evidence references, and requested changes; any hosted read view is visibly stale and non-authoritative.
 - **Privacy by default:** protect credentials, Telegram sessions, receipts, financial records, backups, and recovery keys.
 
@@ -32,20 +33,20 @@ flowchart TD
     B --> C["Bot posts a transaction message with a stable reference"]
     B --> D["PC worker receives the event"]
     D --> E["finance-core creates or updates the canonical operation"]
-    E --> F["Try to match an available Silpo digital receipt"]
+    E --> F["Try to match an available itemized digital receipt"]
     C --> G["A household member replies to that message"]
     G --> H["Bot stores the reply against the notification reference"]
     H --> I["Cloud queues the reply and any attached evidence"]
     I --> J["PC worker links the reply to the operation"]
     E --> J
-    F --> K{"Digital receipt matched?"}
-    K -->|Yes| N["Validate and attach receipt evidence"]
+    F --> K{"Itemized receipt matched?"}
+    K -->|Yes| N["Validate receipt and categorize line items"]
     K -->|No| L{"User supplied a receipt or details?"}
     J --> L
     L -->|Yes| M["Process supplied photo or text"]
     L -->|No| O["Use transaction details and known rules"]
     M --> N
-    N --> P["Apply deterministic rules; use local LLM only for ambiguity"]
+    N --> P["PC validates and locally AI-checks every cloud-generated category"]
     O --> P
     P --> Q{"Material ambiguity or mismatch?"}
     Q -->|No| R["Save the operation and available allocations"]
@@ -91,7 +92,7 @@ Bot:
   Categories and item allocations updated.
 ```
 
-This is an illustrative interaction, not a promise that every receipt or Silpo integration will be recognized perfectly. If the digital receipt is unavailable, OCR and parsing are the fallback; if both sources are uncertain, the bot asks instead of inventing data.
+This is an illustrative interaction, not a promise that every receipt will be recognized perfectly. A matched Silpo digital receipt with complete line items can be categorized per good. AliExpress is a better example of an irregular mixed merchant: item-level data may be unavailable or hard to classify. In that case, the bot offers manual whole-purchase or partial allocation buttons immediately. If the PC is online but AI is paused because the GPU is busy, the same manual path remains available; inference waits.
 
 ### Corrections should be conversational and auditable
 
@@ -121,8 +122,13 @@ The bot updates the existing operation rather than creating another expense. Edi
 | Full refund | Match it to the original purchase and reverse its original item/category allocations. |
 | Partial refund | Match the exact item and quantity when possible; otherwise ask which item was returned. |
 | Pending card authorization later becomes posted | Update/reconcile the same economic operation; do not count it twice. |
-| Laptop offline | Queue events, answers, and receipt evidence securely; show pending status and process them after sync. |
+| Laptop offline | Queue events, answers, manual category allocations, and receipt evidence securely; show pending status and process them after sync. |
+| PC online but GPU busy / AI paused | Continue sync, deterministic rules, and manual categorization; defer model jobs until the PC reports AI-ready. |
 | Unmatched or conflicting evidence | Keep the operation unresolved and ask one focused question; never silently guess. |
+
+### Sums, category budgets, and asking the bot
+
+Each household member can independently request totals and category progress from the bot. Examples: `/sum UAH` for month-to-date net spending converted to UAH, `/summary UAH` for category spending, limits, remaining amounts and sliding averages, and `/budget groceries 12000 UAH` to set this month's groceries limit. The same budget data is available in Django; no separate spreadsheet or per-user budget store is maintained. Unclassified spend is shown separately until a reliable category is assigned. See [Budgets, category limits, and household summaries](specs/budgets-and-category-limits.md) for exact behavior.
 
 ### Shared reference chats and asking the bot
 
@@ -152,7 +158,7 @@ The bot handles routine collection and clarification; Django is the full control
 
 `Django UI/API → authenticated application boundary → finance-core`
 
-The PC remains authoritative. Cloud-side queues hold transport and clarification state only; a hosted read projection may show the last synchronized state, while edits remain pending commands until the PC validates and applies them. OCR and LLM inference run locally, not on the free web host. Receipt files may be staged in encrypted temporary cloud storage while the PC is offline, then transferred to the PC and removed according to retention rules.
+The PC remains authoritative. The remote database is a synchronized cache of the PC database, not just an event queue: it can serve cached views and apply deterministic metadata-based categorization using PC-confirmed mappings. Every remote-generated category assignment is provisional and sets `local_ai_review_required=true`, even when remote deterministic metadata rules are certain. The PC validates it and locally AI-checks it before verification; resource deferral leaves it visibly pending. PC corrections and verified decisions flow back to update the remote cache. Connectivity and AI readiness are separate: the PC may synchronize while inference is paused. OCR and LLM inference run locally, not on the free web host. PC synchronization remains available while AI is paused by resource policy; manual full/partial categorization stays available without inference. Receipt files may be staged in encrypted temporary cloud storage while the PC is offline, then transferred to the PC and removed according to retention rules.
 
 ## Specifications
 
@@ -162,6 +168,7 @@ The PC remains authoritative. Cloud-side queues hold transport and clarification
 | [System architecture and deployment](specs/architecture-and-deployment.md) | Authority boundaries, cloud/local split, SQLite, synchronization, deployment |
 | [Repository architecture and shared interfaces](specs/repository-architecture-and-interfaces.md) | Repository ownership, dependency direction, SQLAlchemy/Alembic, Pydantic contracts, APIs, deployment boundaries |
 | [Ledger and accounting](specs/ledger-and-accounting.md) | Canonical domain, money/time, matching, transfers, refunds, corrections, reporting semantics |
+| [Budgets and category limits](specs/budgets-and-category-limits.md) | Multi-currency totals, category budgets, remaining spend, sliding averages, offline projection rules |
 | [Integrations and local processing](specs/integrations-and-local-processing.md) | Monobank, Silpo, Telegram, OCR, receipt decoding, local models, LLM boundaries |
 | [Security, data integrity, and recovery](specs/security-and-recovery.md) | Threats, credentials, network boundaries, audit, encrypted backups, recovery |
 | [Quality requirements and roadmap](specs/quality-and-roadmap.md) | Tests, quality gates, performance and deployment verification |

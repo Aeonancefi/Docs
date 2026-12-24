@@ -16,11 +16,23 @@ Every integration must define authentication, permissions, source identifiers, e
 - Handle delayed, repeated, out-of-order, and corrected events.
 - Never initiate transfers or other financial actions.
 
-The exact Monobank API/webhook mechanism and its current constraints must be verified during implementation.
+### Personal API fields and classification limits
+
+The current official [Monobank personal API documentation](https://api.monobank.ua/docs/index.html) describes the personal statement item fields as transaction ID, timestamp, description, MCC and original MCC, hold state, amount, operation amount, currency code, commission/cashback, balance, comment, receipt ID, invoice ID, and optional counterparty EDRPOU/IBAN/name. The personal transaction schema does **not** document a stable merchant ID or a product basket. Use the statement item's stable `id` for transaction deduplication; preserve MCC and original MCC separately.
+
+MCC is a merchant-category hint, not a product classifier. It may support a high-confidence mapping for a narrowly defined merchant type, but it cannot split a mixed supermarket purchase into groceries, medicine, and household supplies. Description/counterparty text is useful evidence, not a guaranteed merchant identity. Do not assume that the personal API's `receiptId` or `invoiceId` exposes receipt line items through the personal statement endpoint.
+
+Do not confuse the personal API with Monobank's acquiring API. Acquiring endpoints such as `GET /api/merchant/details` identify the API user's own merchant account; the acquiring statement's optional `code` identifies a submerchant terminal in that merchant's acquiring setup. These are not a general lookup service for merchants where the household cardholder made purchases. Acquiring invoice payloads may contain a `basketOrder` when the merchant supplied it, but that is information about payments processed by that merchant integration, not a basket attached to arbitrary personal-card transactions.
+
+The personal API documents a webhook carrying a `StatementItem` event. It requires HTTP 200 validation and expects a response within five seconds; unsuccessful delivery is retried after 60 and 600 seconds, after which the webhook is disabled. The statement endpoint supports reconciliation for at most 31 days plus one hour and is rate-limited to one request per 60 seconds. Therefore, persist webhook events before acknowledging them, deduplicate by statement item ID, monitor webhook configuration, and periodically reconcile from statements within the documented limits. Treat inbound webhook payloads as untrusted until reconciled; use an unguessable endpoint, request limits, and PC-side statement verification before final ledger commitment. The webhook is a delivery mechanism, not a signed proof of transaction authenticity.
+
+The public currency endpoint provides indicative exchange rates, not item categorization. Keep currency conversion separate from merchant/category inference.
+
+Official references: [Personal API](https://api.monobank.ua/docs/index.html), [Acquiring API](https://api.monobank.ua/docs/acquiring.html).
 
 Verify webhook authentication/signature support and use it where available. Validate timestamps and replay windows, reject malformed payloads, and keep an idempotent event ledger. Where event delivery is incomplete or unavailable, define a bounded statement/polling reconciliation path if the provider supports it. Reconcile pending card events with later posted events and provider balance/statement data; do not assume webhook events alone are a complete accounting statement.
 
-The exact Monobank API/webhook mechanism and its current constraints must be verified during implementation.
+
 
 ## Silpo digital receipts
 
