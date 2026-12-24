@@ -39,7 +39,7 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [x] A manual onboarding checklist preserves target-specific workflows and requires a focused PR.
 - [x] A consumer registry records actual repositories, integration state, exact pin, and PR evidence.
 - [ ] Every future child repository is onboarded only after it exists and the owner requests integration.
-- [ ] CI validates the manual integration without direct pushes to protected branches.
+- [x] CI validates the manual integration without direct pushes to protected branches.
 - [x] User retains review, readiness, and merge authority.
 
 ## Subtasks
@@ -49,8 +49,9 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [x] Select manual mode | Exclude GitHub App and organization-wide automation.
 - [x] Define manual onboarding | Document the manual consumer integration procedure.
 - [x] Maintain consumer registry | Record only real repositories and verified Harness pins.
-- [ ] Verify manual integration | Validate the checklist and consumer-specific CI behavior.
+- [x] Verify manual integration | Validate the checklist and consumer-specific CI behavior.
 - [ ] Onboard future consumers | Open one focused PR after each child repository is created and requested.
+- [x] Record validation evidence | Link the passing exact-head PR CI run.
 
 ## PR allocation
 
@@ -68,4 +69,4 @@ One focused Docs PR for the manual procedure, consumer registry, and this task r
 - [x] Organization repository inventory checked.
 - [x] Existing Docs Harness integration checked.
 - [x] Manual onboarding procedure and registry documented.
-- [ ] Consumer CI validates the resulting change.
+- [x] Consumer CI validates the resulting change.
