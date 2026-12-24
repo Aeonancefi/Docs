@@ -74,3 +74,4 @@ One focused Docs PR for the manual procedure, consumer registry, this task recor
 - [x] Existing Docs Harness integration checked.
 - [x] Manual onboarding procedure and registry documented.
 - [x] Consumer CI validates the resulting change.
+- [x] Final exact-head full consumer CI passed: [run 51608996773](https://github.com/Aeonancefi/Docs/actions/runs/51608996773); exact-head push routing passed: [run 51608990043](https://github.com/Aeonancefi/Docs/actions/runs/51608990043).
