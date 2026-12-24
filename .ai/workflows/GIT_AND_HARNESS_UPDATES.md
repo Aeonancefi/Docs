@@ -83,3 +83,29 @@ When this procedure is reused elsewhere, first inspect the target's existing bra
 - If the workflow is unclear or absent, explain that finding and present a concrete choice before creating branches or changing CI. Recommend `main <- dev <- feature/*` only when it suits the repository's release cadence and collaboration needs; explain branch responsibilities, PR directions, promotion/synchronization, CI triggers, and merge-method implications.
 - Ask the user to select or approve the workflow before implementing it. Never silently choose a branch base, merge method, release process, protection rule, or CI push filter.
 - Inspect the existing agentic workflow as well: preserve task ownership, instruction hierarchy, required reading, review gates, validation, and who is authorized to merge. Propose only the minimum changes needed to connect Harness to it.
+
+## Manual onboarding of future Aeonancefi repositories
+
+Harness onboarding is deliberately manual. Do not install an organization-wide GitHub App, run scheduled repository discovery, or write to repositories automatically.
+
+### Consumer registry
+
+| Repository | Project role | Harness state | Applied pin | Integration evidence |
+|---|---|---|---|---|
+| [Aeonancefi/Docs](https://github.com/Aeonancefi/Docs) | Canonical documentation and architecture root | Integrated | 1.9.0 (`43565ea308847361ca5b7f959d1dfb1b4e5676ef`) | Integration PR #3; stable refresh PR #6 |
+| No child repositories | Planned boundaries are not repositories | Not applicable | — | Recheck the organization inventory when onboarding is requested |
+
+Update this table only after a repository exists and its relationship to Aeonancefi is verified. Do not reserve names or create placeholder entries for planned components.
+
+### Manual onboarding checklist
+
+1. Confirm the child repository exists, is accessible, and has an established project relationship; record its purpose in the registry.
+2. Read its root instructions and mandatory standards/workflows. Inspect branch history, PR bases, protections, merge settings, CI triggers, release process, and existing Harness state.
+3. Propose the smallest integration plan that preserves its established workflow. Ask the owner to choose a branch model if none exists; do not silently impose Docs' branch model.
+4. Create one focused feature branch from the repository's approved integration base. Do not push to protected/default branches.
+5. Add the Harness submodule and reusable CI reference at the same exact stable release commit. Preserve target-owned instructions and workflows; add only the target-specific adapter/configuration required.
+6. Run the target's fast checks and the full non-draft PR validation. Record the exact pin, changed files, and CI evidence in the PR description.
+7. Leave readiness, review, merge, and administrative settings to the repository owner. After merge, verify the destination tree and update this registry; do not run redundant post-merge validation.
+8. If access, permissions, CI, or branch policy blocks onboarding, record the blocker and stop rather than attempting organization-wide permissions or direct writes.
+
+Repeat this checklist only when a real child repository exists and the owner requests integration. There is no automatic propagation or background discovery.
