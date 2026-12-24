@@ -30,3 +30,4 @@ Record the final known validation evidence in the owning task record without cha
 ## Subtasks
 
 - [x] Refresh exact-head validation record | Update the owning task record and preserve relevant historical CI evidence.
+- [x] Record final exact-head validation | Add the final CI run evidence to the owning task record.
