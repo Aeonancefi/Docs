@@ -100,7 +100,7 @@ Update this table only after a repository exists and its relationship to Aeonanc
 ### Manual onboarding checklist
 
 1. Confirm the child repository exists, is accessible, and has an established project relationship; record its purpose in the registry.
-2. Read its root instructions and mandatory standards/workflows. Inspect branch history, PR bases, protections, merge settings, CI triggers, release process, and existing Harness state.
+2. Read its root instructions and complete target standards/workflows. Also read the selected Harness revision's complete mandatory reading set and canonical integration guide before deciding instruction ownership or changing CI. Inspect branch history, PR bases, protections, merge settings, CI triggers, release process, and existing Harness state.
 3. Propose the smallest integration plan that preserves its established workflow. Ask the owner to choose a branch model if none exists; do not silently impose Docs' branch model.
 4. Create one focused feature branch from the repository's approved integration base. Do not push to protected/default branches.
 5. Add the Harness submodule and reusable CI reference at the same exact stable release commit. Preserve target-owned instructions and workflows; add only the target-specific adapter/configuration required.

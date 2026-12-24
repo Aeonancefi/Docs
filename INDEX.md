@@ -11,11 +11,11 @@ This repository is the canonical product, architecture, and implementation-plan 
    - `.harness/.ai/README.md`
    - Every standard listed by `.harness/.ai/standards/README.md`
    - Every workflow listed by `.harness/.ai/workflows/README.md`
-2. Read [the Aeonancefi overview](README.md).
-3. Read every specification below in order before making repository-wide architecture, product-scope, or roadmap changes. For a narrowly scoped task, read its owning specification and all cross-cutting specifications it affects.
-4. Read [local workflows](.ai/workflows/README.md) and every workflow listed there.
-5. Read [the task index](.ai/tasks/README.md) and the active task record before continuing existing work.
-6. For Harness installation, update, or CI changes, follow the [canonical Harness consumer integration procedure](.harness/tools/harness/integration/README.md).
+2. Read the [canonical Harness consumer integration procedure](.harness/tools/harness/integration/README.md) for every task, before loading target-specific instructions. It defines shared-versus-consumer ownership, instruction authority, conflict resolution, and package path mapping; it is not limited to Harness installation or CI changes.
+3. Read [the Aeonancefi overview](README.md).
+4. Read every specification below in order before making repository-wide architecture, product-scope, or roadmap changes. For a narrowly scoped task, read its owning specification and all cross-cutting specifications it affects.
+5. Read [local workflows](.ai/workflows/README.md) and every workflow listed there.
+6. Read [the task index](.ai/tasks/README.md) and the active task record before continuing existing work.
 
 ## Canonical specifications
 
