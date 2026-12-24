@@ -31,3 +31,9 @@ Record the final known validation evidence in the owning task record without cha
 
 - [x] Refresh exact-head validation record | Update the owning task record and preserve relevant historical CI evidence.
 - [x] Record final exact-head validation | Add the final CI run evidence to the owning task record.
+
+## Historical commit mappings
+
+| Commit SHA | Original task | Subtask label | Reason |
+|---|---|---|---|
+| 029e763aa958810765d319a11d18596c36a61d96 | Task and CI evidence | Record final exact-head validation | Preserve the assistant-authored evidence commit whose subject omitted the required colon and detail; no history rewrite. |
