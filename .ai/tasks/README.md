@@ -1,5 +1,8 @@
 # Active tasks
 
+- [Task and CI evidence](P2-0-task-and-ci-evidence/README.md) — keep active PR task records synchronized with exact-head validation evidence.
+
+
 - [Pre-merge-only consumer CI](03-premerge-only-consumer-ci/README.md) — run full validation before merge and avoid redundant long-lived branch push checks.
 
 Active task records own scope, acceptance criteria, progress, and verification pointers. Durable product and architecture decisions remain in their canonical specifications.
