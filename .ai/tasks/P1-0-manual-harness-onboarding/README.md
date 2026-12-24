@@ -42,6 +42,7 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [x] CI validates the manual integration without direct pushes to protected branches.
 - [x] User retains review, readiness, and merge authority.
 - [x] The consumer root reading order requires the canonical Harness integration guide before target-specific instructions and task work.
+- [ ] Applicable nested consumer agent instructions are discovered and loaded by scope before task-specific work.
 
 ## Subtasks
 
@@ -53,11 +54,12 @@ Maintain a small consumer registry in this repository. When a real child reposit
 - [x] Verify manual integration | Validate the checklist and consumer-specific CI behavior.
 - [ ] Onboard future consumers | Open one focused PR after each child repository is created and requested.
 - [x] Require integration guide before target work | Place the shared authority contract before consumer-specific reading and task work.
+- [ ] Load scoped consumer agent instructions | Require applicable nested AGENTS, CLAUDE, editor/agent and tool-specific instructions before acting in scope.
 - [x] Record validation evidence | Link the passing exact-head PR CI run.
 
 ## PR allocation
 
-One focused Docs PR for the manual procedure, consumer registry, this task record, and the consumer's mandatory integration-instruction entrypoint. Each future consumer receives its own integration PR in its own repository. Harness changes remain separate.
+One focused Docs PR for the manual procedure, consumer registry, this task record, the consumer's mandatory integration-instruction entrypoint, and scoped target-agent instruction discovery. Each future consumer receives its own integration PR in its own repository. Harness changes remain separate.
 
 ## Verified inventory (2026-12-24)
 
