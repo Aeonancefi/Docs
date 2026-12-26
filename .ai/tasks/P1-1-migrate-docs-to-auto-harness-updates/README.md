@@ -39,6 +39,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 ## Subtasks
 
 - [x] Capture migration task and plan | Record this scope before implementation.
+- [x] Capture migration scope | Record this scope before implementation.
 - [x] Add task index entry | Link this task from the active-task index.
 - [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
 - [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
