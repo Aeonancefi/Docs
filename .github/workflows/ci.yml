@@ -4,12 +4,19 @@ on:
   push:
     branches:
       - "feature/**"
+      - dev
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
+  checks: write
+  issues: write
+  actions: write
 
 concurrency:
   group: repository-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
@@ -17,5 +24,7 @@ concurrency:
 
 jobs:
   harness:
-    # Exact commit behind the stable Harness 1.9.0 release tag.
-    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@43565ea308847361ca5b7f959d1dfb1b4e5676ef
+    uses: Aeomanate/Harness-for-free-ChatGPT/.github/workflows/consumer-ci.yml@stable
+    with:
+      auto-update-pin: true
+      pin-update-base: dev

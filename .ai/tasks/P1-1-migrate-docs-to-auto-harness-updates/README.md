@@ -14,7 +14,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 
 - Target: `Aeonancefi/Docs`; no organization-wide repository discovery, creation, or automatic onboarding is authorized.
 - Per-consumer automatic Harness pin refresh is explicitly required; it is distinct from manual onboarding of future child repositories.
-- Latest stable Harness release observed: 1.16.0. The mutable `stable` channel resolves to the current Harness `main` commit; use the exact resolved commit for the submodule gitlink.
+- Latest stable Harness release observed: 1.16.0. The mutable `stable` channel currently resolves to `99437a13ec6046c48aa43e0e3ce3cb8d016bca62`; use this exact commit for the submodule gitlink.
 - The existing consumer branch model is `main <- dev <- feature/*`; preserve merge-commit promotion and synchronization.
 - Keep full validation on non-draft PRs before merge. A `dev` push may run only the Harness scan/notification path, not duplicate full validation after merge.
 - Pin-update PRs must target `dev`, remain drafts, and require owner review/merge; never merge generated pin PRs automatically.
@@ -33,14 +33,15 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [ ] Older PRs are refreshed and validated against the new Harness integration; unrelated application-only changes do not create false stale-PR failures.
 - [ ] Full CI passes on exact non-draft PR merge candidates before merges; no redundant full CI runs after protected-branch merges.
 - [ ] The main-to-dev synchronization and dev-to-main promotion preserve the selected branch model and release-table requirements.
+- [ ] The `MainProtect` ruleset requires the Harness freshness status check for PRs targeting `dev`.
 - [ ] Post-merge verification confirms expected branch refs, gitlinks, workflow references and stable release state.
 
 ## Subtasks
 
-- [ ] Capture migration task and plan | Record this scope before implementation.
-- [ ] Add task index entry | Link this task from the active-task index.
-- [ ] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
-- [ ] Migrate consumer CI caller | Update the reusable-workflow ref, permissions, triggers and `pin-update-base: dev`.
+- [x] Capture migration task and plan | Record this scope before implementation.
+- [x] Add task index entry | Link this task from the active-task index.
+- [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
+- [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
 - [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
 - [ ] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
 - [ ] Reconcile consumer instructions | Clarify per-consumer automatic pin updates versus manual onboarding of new repositories.
@@ -50,6 +51,6 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [ ] Promote dev to main | Prepare the exact merged-PR release table, validate and merge the promotion PR.
 - [ ] Verify release and consumer automation | Confirm the stable tag/release and generated pin-update behavior without post-merge full CI.
 
-## PR allocation
+## Administrative gate\n\nThe current `MainProtect` ruleset covers the default branch and `dev`, requires PRs and merge commits, and blocks deletion/non-fast-forward updates, but has no required status checks. The available GitHub connection can read rulesets but exposes no ruleset write action; do not merge stale-sensitive PRs until the exact `Harness freshness` check is required.\n\n## PR allocation
 
 One focused consumer migration PR into `dev`. Reconcile existing Docs PRs #13–18 separately, preserving their original scopes and histories. Harness implementation is already merged to Harness `dev` and released to Harness `main`; do not duplicate it in this consumer PR.
