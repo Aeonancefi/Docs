@@ -43,6 +43,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [x] Add task index entry | Link this task from the active-task index.
 - [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
 - [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
+- [ ] Configure exact synchronization exemption | Allow only current same-repository `main` → `dev` synchronization commits to skip subject validation.
 - [ ] Activate automatic pin updates | Re-enable the updater in a follow-up PR after the bootstrap migration merges to `dev`.
 - [ ] Correct task record formatting | Keep the administrative gate section properly formatted.
 - [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.

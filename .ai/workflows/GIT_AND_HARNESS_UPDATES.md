@@ -23,6 +23,8 @@ Rules:
 
 The repository's active `MainProtect` ruleset covers the default branch and `dev`, blocks deletion and non-fast-forward updates, requires PRs, and permits merge commits only. The observed ruleset currently has no required status checks; this is an administrative gap because the Harness freshness check must be required to prevent a stale PR from being merged. Do not claim the freshness check is merge-blocking until the ruleset includes it.
 
+The consumer caller configures the narrow synchronization exemption for exactly `main` → `dev`. Harness skips only commit-subject validation when both refs belong to this repository and their PR SHAs equal the current remote source and target refs; all other checks remain enforced.
+
 ## CI lifecycle
 
 The single caller at `.github/workflows/ci.yml` uses the Harness `@stable` channel.

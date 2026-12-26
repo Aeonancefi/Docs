@@ -28,3 +28,5 @@ jobs:
     with:
       auto-update-pin: false
       pin-update-base: dev
+      synchronization-head-ref: main
+      synchronization-base-ref: dev
