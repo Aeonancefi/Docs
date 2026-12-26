@@ -45,7 +45,9 @@ The distinction is intentional: the `dev` push is a scan/notification trigger, n
 ### Automatic per-consumer refresh
 
 1. Every integrated consumer performs a one-time migration from a fixed SHA/version caller to `@stable`, grants the permissions required by Harness, and enables `schedule`, `workflow_dispatch`, PR synchronization and a `dev` push scan.
-2. This consumer sets `pin-update-base: dev`. When a new stable release advances the channel, Harness creates or updates one draft pin PR targeting `dev`.
+2. During the initial migration PR, set `auto-update-pin: false`. The updater validates the selected target base branch, which still contains the old caller until the migration merges; it correctly rejects a base that does not yet meet the new trigger/permission contract.
+3. After the migration PR merges to `dev`, open a small follow-up feature PR setting `auto-update-pin: true`. This follow-up is mandatory; do not leave automatic updates disabled.
+4. Set `pin-update-base: dev`. When a new stable release advances the channel, Harness creates or updates one draft pin PR targeting `dev`.
 3. The generated PR updates the exact `.harness` gitlink and every discovered shared reusable-workflow caller reference together. It contains no application changes and is never merged automatically.
 4. Harness dispatches validation for the generated PR branch. The consumer owner reviews and merges it.
 5. A merge to `dev` immediately triggers the lightweight stale-PR scan. The scan checks older open PRs against Harness-owned changes and reports affected branches.

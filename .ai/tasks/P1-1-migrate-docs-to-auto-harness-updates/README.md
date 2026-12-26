@@ -26,7 +26,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 ## Acceptance criteria
 
 - [ ] The `.harness` gitlink and all shared reusable-workflow references select the current stable Harness release/channel consistently.
-- [ ] The consumer CI caller meets the current Harness permissions and trigger contract, including daily refresh, `workflow_dispatch`, PR synchronization and a `dev` scan trigger.
+- [ ] The consumer CI caller meets the current Harness permissions and trigger contract, including daily refresh, `workflow_dispatch`, PR synchronization, a `dev` scan trigger and final `auto-update-pin: true`.
 - [ ] Automatic pin-update PRs target `dev`, remain drafts and update the gitlink and every shared workflow reference together.
 - [ ] A closed-PR branch cleanup caller uses the same stable Harness channel.
 - [ ] The consumer documentation distinguishes manual organization onboarding from automatic per-consumer Harness refresh.
@@ -43,6 +43,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [x] Add task index entry | Link this task from the active-task index.
 - [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
 - [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
+- [ ] Activate automatic pin updates | Re-enable the updater in a follow-up PR after the bootstrap migration merges to `dev`.
 - [ ] Correct task record formatting | Keep the administrative gate section properly formatted.
 - [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
 - [ ] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
