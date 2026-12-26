@@ -42,13 +42,14 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [x] Capture migration scope | Record this scope before implementation.
 - [x] Add task index entry | Link this task from the active-task index.
 - [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
-- [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
-- [ ] Configure exact synchronization exemption | Allow only current same-repository `main` → `dev` synchronization commits to skip subject validation.
+- [x] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
+- [x] Configure exact synchronization exemption | Allow only current same-repository `main` → `dev` synchronization commits to skip subject validation.
 - [ ] Activate automatic pin updates | Re-enable the updater in a follow-up PR after the bootstrap migration merges to `dev`.
-- [ ] Correct task record formatting | Keep the administrative gate section properly formatted.
-- [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
-- [ ] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
-- [ ] Reconcile consumer instructions | Clarify per-consumer automatic pin updates versus manual onboarding of new repositories.
+- [x] Correct task record formatting | Keep the administrative gate section properly formatted.
+- [ ] Record bootstrap validation evidence | Capture exact fast and full CI run outcomes.
+- [x] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
+- [x] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
+- [x] Reconcile consumer instructions | Clarify per-consumer automatic pin updates versus manual onboarding of new repositories.
 - [ ] Refresh open PRs | Update affected branches, rebuild work contexts, reread changed shared instructions and re-run exact-head checks.
 - [ ] Merge validated feature work to dev | Merge only after full PR validation and release-table preparation.
 - [ ] Synchronize main into dev | Revalidate and merge the existing synchronization PR.
@@ -60,3 +61,11 @@ The preceding user requirement is to let every integrated consumer receive Harne
 The current `MainProtect` ruleset covers the default branch and `dev`, requires PRs and merge commits, and blocks deletion/non-fast-forward updates, but has no required status checks. The available GitHub connection can read rulesets but exposes no ruleset write action; do not merge stale-sensitive PRs until the exact `Harness freshness` check is required.\n\n## PR allocation
 
 One focused consumer migration PR into `dev`. Reconcile existing Docs PRs #13–18 separately, preserving their original scopes and histories. Harness implementation is already merged to Harness `dev` and released to Harness `main`; do not duplicate it in this consumer PR.
+
+
+## Verification
+
+- [x] Fast PR validation passed: [run 51955167161](https://github.com/Aeonancefi/Docs/actions/runs/51955167161).
+- [x] Full PR validation passed: [run 51955306809](https://github.com/Aeonancefi/Docs/actions/runs/51955306809). Harness freshness, commit subjects, workflow definitions, Harness baseline checks, fast repetition review, full target repetition inventory, work-context creation, evidence isolation and optional target checks all passed.
+- [x] The bootstrap intentionally skipped pin-PR generation because the current `dev` base still has the pre-migration caller. The follow-up PR must enable `auto-update-pin: true` after this migration merges.
+- [ ] Required-check administration: `MainProtect` in both Harness and Docs currently lacks required status checks. The available GitHub connection is read-only for rulesets; owner configuration is required before merge.
