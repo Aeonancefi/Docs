@@ -1,0 +1,54 @@
+# Migrate Docs to automatic stable Harness updates
+
+## Original request
+
+"Continue automatically. Make all appropriate checks, fixes and merges to dev and main."
+
+The preceding user requirement is to let every integrated consumer receive Harness updates through the mutable stable channel, with reviewable pin-update PRs, and to block older PRs when Harness-owned instructions or scripts change. A PR targeting `dev` must not be blocked by unrelated application-only changes on `dev`.
+
+**Severity:** Substantial
+
+**Priority:** P1 — the current consumer's fixed 1.9.0 pin cannot receive the automatic updater or current shared instructions.
+
+## Context and constraints
+
+- Target: `Aeonancefi/Docs`; no organization-wide repository discovery, creation, or automatic onboarding is authorized.
+- Per-consumer automatic Harness pin refresh is explicitly required; it is distinct from manual onboarding of future child repositories.
+- Latest stable Harness release observed: 1.16.0. The mutable `stable` channel resolves to the current Harness `main` commit; use the exact resolved commit for the submodule gitlink.
+- The existing consumer branch model is `main <- dev <- feature/*`; preserve merge-commit promotion and synchronization.
+- Keep full validation on non-draft PRs before merge. A `dev` push may run only the Harness scan/notification path, not duplicate full validation after merge.
+- Pin-update PRs must target `dev`, remain drafts, and require owner review/merge; never merge generated pin PRs automatically.
+- Preserve project specifications and consumer-owned workflows. Harness owns shared tools, standards, reusable workflows and freshness policy.
+- No direct writes to protected `main` or `dev`; use feature PRs and the existing main-to-dev / dev-to-main PRs.
+- Refresh affected older PR branches and rebuild their exact work-context packages before resuming their implementation/review.
+- Do not change repository administration settings without verified capability and explicit authorization.
+
+## Acceptance criteria
+
+- [ ] The `.harness` gitlink and all shared reusable-workflow references select the current stable Harness release/channel consistently.
+- [ ] The consumer CI caller meets the current Harness permissions and trigger contract, including daily refresh, `workflow_dispatch`, PR synchronization and a `dev` scan trigger.
+- [ ] Automatic pin-update PRs target `dev`, remain drafts and update the gitlink and every shared workflow reference together.
+- [ ] A closed-PR branch cleanup caller uses the same stable Harness channel.
+- [ ] The consumer documentation distinguishes manual organization onboarding from automatic per-consumer Harness refresh.
+- [ ] Older PRs are refreshed and validated against the new Harness integration; unrelated application-only changes do not create false stale-PR failures.
+- [ ] Full CI passes on exact non-draft PR merge candidates before merges; no redundant full CI runs after protected-branch merges.
+- [ ] The main-to-dev synchronization and dev-to-main promotion preserve the selected branch model and release-table requirements.
+- [ ] Post-merge verification confirms expected branch refs, gitlinks, workflow references and stable release state.
+
+## Subtasks
+
+- [ ] Capture migration task and plan | Record this scope before implementation.
+- [ ] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
+- [ ] Migrate consumer CI caller | Update the reusable-workflow ref, permissions, triggers and `pin-update-base: dev`.
+- [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
+- [ ] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
+- [ ] Reconcile consumer instructions | Clarify per-consumer automatic pin updates versus manual onboarding of new repositories.
+- [ ] Refresh open PRs | Update affected branches, rebuild work contexts, reread changed shared instructions and re-run exact-head checks.
+- [ ] Merge validated feature work to dev | Merge only after full PR validation and release-table preparation.
+- [ ] Synchronize main into dev | Revalidate and merge the existing synchronization PR.
+- [ ] Promote dev to main | Prepare the exact merged-PR release table, validate and merge the promotion PR.
+- [ ] Verify release and consumer automation | Confirm the stable tag/release and generated pin-update behavior without post-merge full CI.
+
+## PR allocation
+
+One focused consumer migration PR into `dev`. Reconcile existing Docs PRs #13–18 separately, preserving their original scopes and histories. Harness implementation is already merged to Harness `dev` and released to Harness `main`; do not duplicate it in this consumer PR.
