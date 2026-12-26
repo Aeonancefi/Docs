@@ -42,6 +42,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [x] Add task index entry | Link this task from the active-task index.
 - [x] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
 - [ ] Implement stable consumer integration | Update the gitlink, CI and cleanup callers, and consumer refresh procedure.
+- [ ] Correct task record formatting | Keep the administrative gate section properly formatted.
 - [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
 - [ ] Add stable merge-deleter caller | Add the small closed-PR cleanup caller with the same stable ref and protected branches.
 - [ ] Reconcile consumer instructions | Clarify per-consumer automatic pin updates versus manual onboarding of new repositories.
@@ -51,6 +52,8 @@ The preceding user requirement is to let every integrated consumer receive Harne
 - [ ] Promote dev to main | Prepare the exact merged-PR release table, validate and merge the promotion PR.
 - [ ] Verify release and consumer automation | Confirm the stable tag/release and generated pin-update behavior without post-merge full CI.
 
-## Administrative gate\n\nThe current `MainProtect` ruleset covers the default branch and `dev`, requires PRs and merge commits, and blocks deletion/non-fast-forward updates, but has no required status checks. The available GitHub connection can read rulesets but exposes no ruleset write action; do not merge stale-sensitive PRs until the exact `Harness freshness` check is required.\n\n## PR allocation
+## Administrative gate
+
+The current `MainProtect` ruleset covers the default branch and `dev`, requires PRs and merge commits, and blocks deletion/non-fast-forward updates, but has no required status checks. The available GitHub connection can read rulesets but exposes no ruleset write action; do not merge stale-sensitive PRs until the exact `Harness freshness` check is required.\n\n## PR allocation
 
 One focused consumer migration PR into `dev`. Reconcile existing Docs PRs #13–18 separately, preserving their original scopes and histories. Harness implementation is already merged to Harness `dev` and released to Harness `main`; do not duplicate it in this consumer PR.
