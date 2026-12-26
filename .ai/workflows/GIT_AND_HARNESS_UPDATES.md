@@ -4,82 +4,78 @@ This file owns the consumer's selected Git branch model and the recurring Harnes
 
 ## Selected Git workflow
 
-The repository had no established development branch or release workflow when Harness was integrated. The user selected `main <- dev <- feature/*`.
+The repository uses `main <- dev <- feature/*`.
 
 | Branch | Responsibility | Allowed change path |
 |---|---|---|
 | `main` | Stable documentation baseline | Pull requests from `dev` |
 | `dev` | Integration branch for accepted work | Pull requests from `feature/*`; periodic promotion to `main` |
-| `feature/*` | One focused task or Harness update | Branch from `dev`; pull request into `dev` |
+| `feature/*` | One focused task or Harness update | Branch from current `dev`; pull request into `dev` |
 
 Rules:
 
 1. Create each feature branch from the current `dev` head.
 2. Keep one focused task per feature branch and PR.
-3. Open a PR from the feature branch into `dev`; run CI and complete review before the user merges it.
-4. Promote `dev` to `main` through a separate PR when the integrated state is ready for the stable baseline.
-5. After a promotion, synchronize `main` back into `dev` before starting the next feature branch.
-6. Do not push directly to `main` or `dev`, merge PRs, or change PR readiness on the user's behalf.
+3. Validate feature PRs fully before merge; the owner normally controls readiness and merge.
+4. Promote the integrated `dev` state to `main` through a separate PR using a merge commit.
+5. Synchronize `main` back into `dev` after promotion and before the next feature integration.
+6. Do not push directly to protected `main` or `dev`.
 
-The repository currently allows merge commits, squash merges, and rebases; no branch protection or required-check policy was found during integration. The merge method is intentionally not selected here. Ask the user before the first merge if no repository-level policy has since been established; merge commits are the recommended option for preserving promotion history.
+The repository's active `MainProtect` ruleset covers the default branch and `dev`, blocks deletion and non-fast-forward updates, requires PRs, and permits merge commits only. The observed ruleset currently has no required status checks; this is an administrative gap because the Harness freshness check must be required to prevent a stale PR from being merged. Do not claim the freshness check is merge-blocking until the ruleset includes it.
 
-## CI branch selection
+The consumer caller configures the narrow synchronization exemption for exactly `main` → `dev`. Harness skips only commit-subject validation when both refs belong to this repository and their PR SHAs equal the current remote source and target refs; all other checks remain enforced.
 
-The CI caller validates pushes to `feature/**` for fast feedback and exact-head snapshots, plus the configured pull-request lifecycle for feature-to-dev and dev-to-main changes. It does not validate pushes to `main` or `dev` after a successful PR merge; the final non-draft PR validation is the merge gate. After merge, verify PR state, destination ref advancement and expected tree/content without rerunning the validation suite. The Harness reusable workflow owns duplicate-run routing when a branch already has an open PR.
+## CI lifecycle
 
-If the branch model changes, update this workflow and the caller's push filters together. Do not change branch protections, required checks, or merge settings without explicit authorization.
+The single caller at `.github/workflows/ci.yml` uses the Harness `@stable` channel.
 
-## Repository protection and merged-branch cleanup
+- Feature-branch pushes run fast validation when no open PR owns the branch.
+- PR `opened`, `synchronize`, `reopened` and `ready_for_review` events run the Harness PR validation; non-draft PRs receive full validation before merge.
+- A push to `dev` invokes only the Harness stable-pin maintenance and stale-PR scan path. It does not rerun adapter checks, full repetition review or target validation after merge.
+- The daily schedule performs the same lightweight stable-pin maintenance and stale-PR scan.
+- `workflow_dispatch` allows Harness to validate a generated pin-update PR branch.
+- No validation push trigger is configured for `main`.
 
-After the owner approves this branch model and CI has produced successful runs with stable check names, configure GitHub protection for **both `main` and `dev`**. Use **Settings → Branches → Add branch protection rule** or **Settings → Rules → Rulesets** and target both long-lived branches.
+The distinction is intentional: the `dev` push is a scan/notification trigger, not post-merge CI. After a merge, verify the PR state, destination ref and expected tree without repeating the pre-merge validation suite.
 
-For each branch:
+## Harness refresh and stale-PR handling
 
-- Require pull requests for routine changes; do not allow direct pushes.
-- Require the exact successful CI status checks observed on this repository's PR runs; do not guess check names.
-- Block force pushes and branch deletion.
-- Set review/approval requirements according to the repository's actual collaboration policy.
-- Preserve merge commits if they remain the selected promotion/synchronization method; do not impose linear history.
+**Current stable release:** [Harness 1.16.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.16.0).
 
-Enable **Settings → General → Pull Requests → Automatically delete head branches**. This deletes merged PR source branches unless a protection rule/ruleset prevents deletion. Keep deletion blocked on `main` and `dev`: both are source branches in the promotion and synchronization PRs. Feature branches can then be cleaned up automatically without deleting either long-lived branch.
+**Current stable channel commit:** `99437a13ec6046c48aa43e0e3ce3cb8d016bca62`. The `.harness` submodule gitlink records this exact commit; reusable workflow callers use the mutable `@stable` channel.
 
-These are repository-owner settings. The agent must report their current state, recommend the configuration, and ask for explicit authorization before changing administrative settings. Verify the applied rules and toggle afterward; never claim they are enabled without checking.
+### Automatic per-consumer refresh
 
-## Harness refresh after integration
+1. Every integrated consumer performs a one-time migration from a fixed SHA/version caller to `@stable`, grants the permissions required by Harness, and enables `schedule`, `workflow_dispatch`, PR synchronization and a `dev` push scan.
+2. During the initial migration PR, set `auto-update-pin: false`. The updater validates the selected target base branch, which still contains the old caller until the migration merges; it correctly rejects a base that does not yet meet the new trigger/permission contract.
+3. After the migration PR merges to `dev`, open a small follow-up feature PR setting `auto-update-pin: true`. This follow-up is mandatory; do not leave automatic updates disabled.
+4. Set `pin-update-base: dev`. When a new stable release advances the channel, Harness creates or updates one draft pin PR targeting `dev`.
+3. The generated PR updates the exact `.harness` gitlink and every discovered shared reusable-workflow caller reference together. It contains no application changes and is never merged automatically.
+4. Harness dispatches validation for the generated PR branch. The consumer owner reviews and merges it.
+5. A merge to `dev` immediately triggers the lightweight stale-PR scan. The scan checks older open PRs against Harness-owned changes and reports affected branches.
 
-**Current applied Harness pin:** stable [Harness 1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0), exact commit `43565ea308847361ca5b7f959d1dfb1b4e5676ef`. The original integration PR #3 was merged with stable 1.5.0; refresh PR #6 updated both the `.harness/` gitlink and reusable workflow reference to 1.9.0, and promotion PR #7 carried that pin to `main`.
+This is per-consumer automation. It does not discover, create, or onboard other organization repositories. Onboarding a new child repository remains manual and owner-requested.
 
-### Intervening stable releases
+### Harness-scoped freshness
 
-- **[1.6.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.6.0)** — fixes `check_pr_commits.sh` for merge-only PR ranges. A non-empty range containing only merge commits now passes; a genuinely empty range remains invalid.
-- **[1.7.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.7.0)** — adds consumer integration guidance for selecting or preserving an existing Git/agentic workflow and refreshing Harness after integration.
-- **[1.8.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.8.0)** — fixes `publish_version.sh` source eligibility to use full dev ancestry instead of first-parent ancestry, while keeping first-parent version counters. It still rejects main-only sources not integrated into dev.
-- **[1.9.0](https://github.com/Aeomanate/Harness-for-free-ChatGPT/releases/tag/1.9.0)** — documents branch protection for long-lived `main` and `dev` and automatic deletion of merged feature branches, while preserving the two long-lived branches.
+A PR is stale only when relevant Harness-owned content changed after the PR's tested context. Unrelated application-only changes on `dev` do not block it.
 
-No external dependencies, runtime scripts, or consumer compatibility changes are introduced by these releases. The 1.8.0 publisher changes are Harness-maintenance tooling; consumer repositories do not need to invoke the publisher.
+Relevant changes include the Harness gitlink, CI caller/configuration, overlay, root or nested agent instructions, shared standards/workflows, portable scripts, reusable workflow definitions and integration configuration. Task records and generated evidence are not shared instructions.
 
-For every later refresh:
+An affected PR receives a failing `Harness freshness` check and an actionable notification; it must be refreshed before work resumes. The agent must:
 
-1. Read the consumer's current pin from the `.harness/` submodule gitlink and reusable workflow reference. Do not infer it from a task note alone.
-2. Inspect Harness GitHub Releases newer than that pin. Use stable releases by default; do not move to a prerelease unless the user explicitly requests it.
-3. Read every intervening release note. If a note is only a version label or otherwise incomplete, compare the release commits and inspect the changed documentation/scripts to establish the actual changes. Keep source claims separate from verified behavior.
-4. Prepare concise consumer-facing update notes covering:
-   - New abilities and workflow capabilities.
-   - New or changed scripts and their invocation/requirements.
-   - New, changed, or stricter restrictions and safety requirements.
-   - Relevant compatibility, CI lifecycle, and migration changes.
-5. Create `feature/harness-update-<version>` from the latest `dev`.
-6. Update the `.harness/` gitlink and the reusable workflow reference to the same exact Harness release commit. Do not use a mutable branch reference for one while pinning the other.
-7. Update the proposed/applied Harness pin in this file and include the release summary and source links in the PR description.
-8. Open a PR into `dev`. Run the configured CI and complete review; the user owns merge and any later `dev` → `main` promotion.
+1. Stop implementation on the stale PR.
+2. Update the branch from the current integration base and current stable Harness pin.
+3. Rebuild the exact work-context package and verify its revision manifest.
+4. Reread both repositories' changed instructions and scripts.
+5. Reconcile the active task plan and rerun the required checks.
 
-Do not create a no-op bump PR when the consumer already pins the latest stable release. Report that no update is available and wait for a newer stable release. Do not silently adopt a development prerelease to make the pin appear newer.
+The `Harness freshness` status check must be configured as a required check in the `MainProtect` ruleset for PRs targeting `dev`. The current ruleset read shows no required checks, so this enforcement remains an owner-side configuration item until verified.
 
-## Integration decision gate for other repositories
+## Closed-PR branch cleanup
 
-When this procedure is reused elsewhere, first inspect the target's existing branch history, PR bases, tags/releases, branch protection, merge settings, CI triggers, and agent instructions/workflows.
+The separate `.github/workflows/merge-deleter.yml` caller invokes the Harness cleanup workflow at `@stable` when a PR closes. It is not CI and does not merge PRs or rerun validation. It protects `main` and `dev`; eligible feature branches are removed only when the cleanup workflow confirms they are no longer used and their heads have not moved.
 
-- If a coherent Git and agentic workflow already exists, summarize the observed evidence and propose an integration plan that fits it. Preserve its branch names, PR flow, review/merge authority, release process, and CI lifecycle unless the user asks to change them.
-- If the workflow is unclear or absent, explain that finding and present a concrete choice before creating branches or changing CI. Recommend `main <- dev <- feature/*` only when it suits the repository's release cadence and collaboration needs; explain branch responsibilities, PR directions, promotion/synchronization, CI triggers, and merge-method implications.
-- Ask the user to select or approve the workflow before implementing it. Never silently choose a branch base, merge method, release process, protection rule, or CI push filter.
-- Inspect the existing agentic workflow as well: preserve task ownership, instruction hierarchy, required reading, review gates, validation, and who is authorized to merge. Propose only the minimum changes needed to connect Harness to it.
+## Integration of other repositories
+
+Harness installation and organization onboarding remain manual and owner-requested. For each real child repository, inspect its existing branch model, protections, CI, instructions and workflows before preparing a focused integration PR. Do not create placeholder repositories or run organization-wide discovery. Once a repository is integrated, its own stable pin refresh is automatic under the per-consumer contract above.
