@@ -38,6 +38,7 @@ The preceding user requirement is to let every integrated consumer receive Harne
 ## Subtasks
 
 - [ ] Capture migration task and plan | Record this scope before implementation.
+- [ ] Add task index entry | Link this task from the active-task index.
 - [ ] Verify latest stable release | Resolve the stable tag and immutable release evidence to an exact commit.
 - [ ] Migrate consumer CI caller | Update the reusable-workflow ref, permissions, triggers and `pin-update-base: dev`.
 - [ ] Refresh Harness submodule | Set the direct gitlink to the exact stable commit selected by the release channel.
